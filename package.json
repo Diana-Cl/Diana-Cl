@@ -35,5 +35,8 @@
   "dependencies": {
     "video.js": "^8.23.3",
     "viewerjs": "^1.11.6"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
