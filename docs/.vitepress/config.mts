@@ -184,6 +184,7 @@ export default defineConfig({
             {
               text: 'Notes',
               items: [
+                { text: 'Calm Before the Crisis', link: '/en/topics/crisis' },
                 { text: 'Google Gemini', link: '/en/topics/Gemini' },
                 { text: 'Poker – Texas Holdem', link: '/en/topics/poker-texas' },
                 { text: 'Markdown', link: '/en/topics/markdown' },
