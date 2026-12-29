@@ -4,6 +4,7 @@ outline: deep
 lang: fa-IR
 dir: rtl
 title: "قطعی برق و افت اینترنت – راه‌حل DNS"
+sidebar: "اینترنت زمان قطعی برق"
 description: "چرا موقع قطعی برق اینترنت ضعیف میشه و چطور میشه با DNS اوضاع رو بهتر کرد"
 date: 2025-10-12
 editLink: true

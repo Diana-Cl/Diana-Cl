@@ -4,6 +4,7 @@ outline: deep
 lang: "en-US"
 dir: "ltr"
 title: "PHP on CentOS 7"
+sidebar: "Upgrade PHP on CentOS 7"
 description: "Upgrade PHP 5.4 to PHP 7.2 on CentOS 7"
 date: 2024-01-23
 editLink: true

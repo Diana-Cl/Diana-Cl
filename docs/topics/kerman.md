@@ -4,6 +4,7 @@ outline: deep
 lang: "fa-IR"
 dir: rtl
 title: "ایران - کرمان"
+sidebar: "کرمان"
 description: "بررسی تحلیلی پهناورترین استان‌های ایران، ابعاد ژئوپلیتیک و چالش‌های مدیریتی"
 date: 2025-09-09
 editLink: true

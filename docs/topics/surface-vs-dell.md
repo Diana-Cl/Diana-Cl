@@ -4,6 +4,7 @@ outline: deep
 1lang: 'fa-IR'
 dir: 'rtl'
 title: 'Surface VS Dell'
+sidebar: "Surface VS DELL"
 description: 'اندکی مقایسه'
 date: 2025-08-05
 editLink: true

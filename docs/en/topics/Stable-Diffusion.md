@@ -4,6 +4,7 @@ outline: deep
 lang: "en-US"
 dir: "ltr"
 title: "Stable Diffusion"
+sidebar: "Stable Diffusion"
 description: "Stable Diffusion is a neural network that generates images from a text prompt"
 date: 2025-02-06
 editLink: true

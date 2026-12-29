@@ -1,5 +1,6 @@
 ---
 title: 'Vibe Coding'
+sidebar: "Vibe Coding"
 description: 'فهرستی از ابزارها و مرجع‌های برنامه‌نویسی با کمک هوش مصنوعی'
 ---
 

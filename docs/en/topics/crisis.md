@@ -4,6 +4,7 @@ outline: deep
 lang: en-US
 dir: ltr
 title: "A personal readiness plan for infrastructure outages and crises"
+sidebar: "Calm Before the Crisis"
 description: "A practical guide to personal resilience against internet shutdowns, banking outages, power cuts and other infrastructure crises, with an engineering and risk-management mindset"
 date: 2026-02-20
 editLink: true

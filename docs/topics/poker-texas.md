@@ -4,6 +4,7 @@ outline: deep
 lang: 'fa-IR'
 dir: 'rtl'
 title: 'پوکر'
+sidebar: "پوکر – تگزاس هولدم"
 description: 'راهنمای مقدماتی بازی پوکر - تگزاس هولدم آنلاین'
 date: 2025-07-17
 editLink: true

@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import footnote from 'markdown-it-footnote'
 import mathjax3 from 'markdown-it-mathjax3'
@@ -6,6 +9,36 @@ import attrs from 'markdown-it-attrs'
 // The site is served from a project page, so everything lives under this
 // prefix. fonts.css hard-codes it too (CSS can't read this value).
 const base = '/Diana-Cl/'
+
+// The sidebar builds itself from the notes folder: drop a new .md file in
+// docs/topics (or docs/en/topics) and it shows up here on the next build.
+// The label comes from the note's `sidebar:` frontmatter, falling back to
+// its `title:`. Newest first, by the `date:` frontmatter; undated notes
+// sink to the bottom. VitePress has no built-in auto-sidebar, but the
+// config is plain Node code, so this is all it takes.
+const docsDir = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+function notesSidebar(folder: string, linkPrefix: string) {
+  const dir = join(docsDir, folder)
+  return readdirSync(dir)
+    .filter((file) => file.endsWith('.md') && file !== 'index.md')
+    .map((file) => {
+      const raw = readFileSync(join(dir, file), 'utf-8')
+      const frontmatter = raw.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? ''
+      const field = (name: string) =>
+        frontmatter
+          .match(new RegExp(`^${name}:\\s*"?([^"\\n]+)"?\\s*$`, 'm'))?.[1]
+          ?.trim()
+      const name = file.replace(/\.md$/, '')
+      return {
+        text: field('sidebar') ?? field('title') ?? name,
+        link: `${linkPrefix}${name}`,
+        date: field('date') ?? '',
+      }
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || a.text.localeCompare(b.text))
+    .map(({ text, link }) => ({ text, link }))
+}
 
 const telegramIcon =
   '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="m20.665 3.717-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/></svg>'
@@ -123,26 +156,7 @@ export default defineConfig({
             {
               text: 'یادداشت‌ها',
               items: [
-                { text: 'آرامش قبل از بحران', link: '/topics/crisis' },
-                { text: 'گوگل جمنای', link: '/topics/Gemini' },
-                { text: 'آموزش Markdown', link: '/topics/markdown' },
-                { text: 'راه‌اندازی ورکر zizifn', link: '/topics/zizifn' },
-                { text: 'پوکر – تگزاس هولدم', link: '/topics/poker-texas' },
-                { text: 'ابزارهای هوش مصنوعی', link: '/topics/ai' },
-                { text: 'لیست ابزارهای هوش مصنوعی', link: '/topics/ai-daily' },
-                { text: 'Vibe Coding', link: '/topics/vibe-coding' },
-                { text: 'تفاوت معماری پردازنده‌ها', link: '/topics/cpu-abi-android' },
-                { text: 'ترموکس', link: '/topics/termux' },
-                { text: 'عیب‌یابی شبکه‌ی موبایل', link: '/topics/network-diagnostic' },
-                { text: 'اینترنت زمان قطعی برق', link: '/topics/iran-core' },
-                { text: 'خواب عمیق اپلیکیشن‌ها', link: '/topics/sleeping-apps' },
-                { text: 'امپراتوری سایبری', link: '/topics/REvil' },
-                { text: 'نکوباکس اندروید', link: '/topics/nekobox' },
-                { text: 'Surface VS DELL', link: '/topics/surface-vs-dell' },
-                { text: 'توربوتل', link: '/topics/turbotel' },
-                { text: 'کرمان', link: '/topics/kerman' },
-                { text: 'انتخابگر بک‌اند کلادفلر', link: '/topics/cf-backend-selector' },
-                { text: 'آپگرید PHP روی CentOS 7', link: '/topics/Upgrade-PHP-version-on-CentOS-7' },
+                ...notesSidebar('topics', '/topics/'),
               ],
             },
           ],
@@ -184,21 +198,7 @@ export default defineConfig({
             {
               text: 'Notes',
               items: [
-                { text: 'Calm Before the Crisis', link: '/en/topics/crisis' },
-                { text: 'Google Gemini', link: '/en/topics/Gemini' },
-                { text: 'Poker – Texas Holdem', link: '/en/topics/poker-texas' },
-                { text: 'Markdown', link: '/en/topics/markdown' },
-                { text: 'Serverless runtime', link: '/en/topics/zizifn' },
-                { text: 'AI Tools', link: '/en/topics/ai' },
-                { text: 'Stable Diffusion', link: '/en/topics/Stable-Diffusion' },
-                { text: 'Processor Architecture', link: '/en/topics/cpu-abi-android' },
-                { text: 'Termux', link: '/en/topics/termux' },
-                { text: 'Iran Core', link: '/en/topics/iran-core' },
-                { text: 'Sleeping Apps', link: '/en/topics/sleeping-apps' },
-                { text: 'The Fallen Crown', link: '/en/topics/REvil' },
-                { text: 'Exclave vs Nekobox', link: '/en/topics/nekobox' },
-                { text: 'Upgrade PHP on CentOS 7', link: '/en/topics/Upgrade-PHP-version-on-CentOS-7' },
-                { text: 'Cloudflare Back-end Selector', link: '/en/topics/cf-backend-selector' },
+                ...notesSidebar('en/topics', '/en/topics/'),
               ],
             },
           ],

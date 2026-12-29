@@ -4,6 +4,7 @@ outline: deep
 lang: fa-IR
 dir: rtl
 title: "توربوتل"
+sidebar: "توربوتل"
 description:  "راه‌حل‌های رفع مشکل کرش کردن توربوتل"
 date: 2025-9-29
 editLink: true

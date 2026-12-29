@@ -4,6 +4,7 @@ outline: deep
 lang: en-US
 dir: ltr
 title: Difference Between arm64-v8a, armeabi-v7a, and X86 on Android
+sidebar: "Processor Architecture"
 description: Complete guide to choosing the right Android app version based on CPU architecture (arm64-v8a, armeabi-v7a, x86, x86_64) + how to check your device
 date: 2025-06-01
 editLink: true

@@ -4,6 +4,7 @@ outline: deep
 lang: "fa-IR"
 dir: "rtl"
 title: "لیست ابزارهای هوش مصنوعی"
+sidebar: "لیست ابزارهای هوش مصنوعی"
 description: "جعبه‌ابزار شخصی من؛ از مدل‌های زبانی تا دستیارهای برنامه‌نویسی"
 date: 2025-11-21
 editLink: true

@@ -4,6 +4,7 @@ outline: deep
 lang: "en-US"
 dir: ltr
 title: "ZiZifn Worker Setup Guide"
+sidebar: "Serverless runtime"
 description: "Step-by-step tutorial on forking the repository, retrieving Cloudflare credentials, deploying automatically with GitHub Actions, and generating VLESS proxy configurations."
 date: 2026-10-07
 category: "Tools & Servers"

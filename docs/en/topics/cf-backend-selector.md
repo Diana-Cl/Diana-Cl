@@ -4,6 +4,7 @@ outline: deep
 lang: "fa-IR"
 dir: "rtl"
 title: "Cloudflare backend selector"
+sidebar: "Cloudflare Back-end Selector"
 description: "دامنه با آی‌پی‌های رندوم کلادفلر"
 date: 2025-01-18
 editLink: true

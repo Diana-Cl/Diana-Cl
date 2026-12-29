@@ -4,6 +4,7 @@ outline: deep
 lang: en-US
 dir: ltr
 title: "Power Outages and Slow Internet – DNS Fix"
+sidebar: "Iran Core"
 description: "Why the internet becomes unstable during power outages and how using DNS can help"
 date: 2025-08-22
 editLink: true

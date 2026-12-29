@@ -4,6 +4,7 @@ outline: deep
 lang: "fa-IR"
 dir: "rtl"
 title: "ترموکس"
+sidebar: "ترموکس"
 description: "راهنمای کامل ترموکس - دستورات اساسی و پیشرفته"
 date: 2025-06-26
 editLink: true

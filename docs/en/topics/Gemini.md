@@ -4,6 +4,7 @@ outline: deep
 lang: 'fa-IR'
 dir: 'rtl'
 title: 'جمنای بدون سانسور'
+sidebar: "Google Gemini"
 description: 'فعال‌سازی حالت‌ پیشرفته برای Gemini'
 date: 2025-04-27
 editLink: true

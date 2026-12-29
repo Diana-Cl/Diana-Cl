@@ -5,6 +5,7 @@ lang: en-US
 dir: ltr
 
 title: "Complete Markdown Tutorial"
+sidebar: "Markdown"
 description: "Comprehensive Markdown tutorial — learn full text writing and formatting from beginner to advanced"
 
 date: 2026-6-12

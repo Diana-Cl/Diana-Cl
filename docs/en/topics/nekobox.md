@@ -2,6 +2,7 @@
 layout: doc
 outline: deep
 title: 'NekoBox for Android'
+sidebar: "Exclave vs Nekobox"
 description: 'Important notes before using NekoBox'
 date: 2025-06-17
 editLink: true
