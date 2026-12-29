@@ -36,15 +36,14 @@
   color: var(--vp-c-brand-1);
 }
 
-/* Sidebar: the current note is marked with a gold rule on the reading
-   side instead of a filled pill. */
+/* Sidebar: the current note gets a soft gold wash. */
 .VPSidebarItem .item {
-  border-inline-start: 2px solid transparent;
-  padding-inline-start: 10px;
-  margin-inline-start: -12px;
+  border-radius: 8px;
+  padding-inline: 10px;
+  margin-inline: -10px;
 }
 .VPSidebarItem.is-active > .item {
-  border-inline-start-color: var(--vp-c-brand-2);
+  background: var(--vp-c-brand-soft);
 }
 .VPSidebarItem.is-active > .item .link .text {
   color: var(--vp-c-brand-1);
@@ -53,7 +52,7 @@
 
 /* Buttons, where the default theme still uses them: square-ish, flat. */
 .VPButton {
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   font-weight: 700;
 }
 

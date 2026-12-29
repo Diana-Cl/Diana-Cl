@@ -25,8 +25,6 @@
   font-weight: 700;
 }
 
-/* Links: gold, underlined only on hover — a wall of underlines in a long
-   Persian note is hard to read. */
 .vp-doc a {
   text-decoration: none;
   text-underline-offset: 3px;
@@ -49,19 +47,19 @@
 .vp-doc :not(pre) > code {
   direction: ltr;
   unicode-bidi: embed;
-  border-radius: 4px;
+  border-radius: 5px;
   padding: 2px 6px;
 }
 .vp-doc div[class*='language-'] {
   border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 /* Screenshots: a hairline frame so white screenshots don't bleed into the
    paper background. */
 .vp-doc img {
   border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
+  border-radius: 10px;
 }
 .viewer-no img {
   border: 0;
@@ -79,29 +77,39 @@
   font-weight: 700;
 }
 
-/* A quote is a margin note, not a banner. */
 .vp-doc blockquote {
-  border-inline-start: 3px solid var(--vp-c-brand-2);
+  border: 0;
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-2);
-  padding-inline-start: 16px;
+  padding: 12px 18px;
 }
 
 /*
- * Callouts. Plain titles, a rule on the reading side, no emoji badges and
- * no hover lift — these are asides in a notebook, not feature cards.
+ * Callouts. No coloured bar down the side — the title sits on the top
+ * edge like the label on a folder tab, and the whole box carries a
+ * faint tint of its colour.
  */
 .vp-doc .custom-block {
+  position: relative;
   border: 1px solid var(--vp-c-divider);
-  border-inline-start: 3px solid var(--vp-c-border);
-  border-radius: 4px;
-  padding: 14px 18px;
-  margin: 20px 0;
+  border-radius: 10px;
+  padding: 20px 18px 14px;
+  margin: 28px 0 20px;
+  background: var(--vp-c-bg-soft);
 }
-.vp-doc .custom-block-title,
-.vp-doc .custom-block.details summary {
-  font-size: 0.92rem;
+.vp-doc .custom-block-title {
+  position: absolute;
+  top: -11px;
+  inset-inline-start: 14px;
+  margin: 0;
+  padding: 1px 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg);
+  font-size: 0.82rem;
   font-weight: 800;
-  margin-bottom: 8px;
+  line-height: 1.7;
 }
 .vp-doc .custom-block-title code,
 .vp-doc .custom-block summary code {
@@ -112,36 +120,53 @@
   margin-bottom: 0;
 }
 .vp-doc .custom-block.tip {
-  border-inline-start-color: var(--vp-c-brand-2);
+  background: var(--vp-c-brand-soft);
+  border-color: color-mix(in srgb, var(--vp-c-brand-2) 35%, transparent);
 }
 .vp-doc .custom-block.tip .custom-block-title {
   color: var(--vp-c-brand-1);
+  border-color: color-mix(in srgb, var(--vp-c-brand-2) 45%, transparent);
 }
 .vp-doc .custom-block.warning {
-  border-inline-start-color: var(--vp-c-warning-2);
+  background: var(--vp-c-warning-soft);
+  border-color: color-mix(in srgb, var(--vp-c-warning-2) 35%, transparent);
 }
 .vp-doc .custom-block.warning .custom-block-title {
   color: var(--vp-c-warning-1);
+  border-color: color-mix(in srgb, var(--vp-c-warning-2) 45%, transparent);
 }
 .vp-doc .custom-block.danger,
 .vp-doc .custom-block.caution {
-  border-inline-start-color: var(--vp-c-danger-2);
+  background: var(--vp-c-danger-soft);
+  border-color: color-mix(in srgb, var(--vp-c-danger-2) 35%, transparent);
 }
 .vp-doc .custom-block.danger .custom-block-title,
 .vp-doc .custom-block.caution .custom-block-title {
   color: var(--vp-c-danger-1);
+  border-color: color-mix(in srgb, var(--vp-c-danger-2) 45%, transparent);
+}
+.vp-doc .custom-block.important {
+  background: var(--vp-c-important-soft);
+  border-color: color-mix(in srgb, var(--vp-c-important-2) 35%, transparent);
+}
+.vp-doc .custom-block.important .custom-block-title {
+  color: var(--vp-c-important-1);
+  border-color: color-mix(in srgb, var(--vp-c-important-2) 45%, transparent);
+}
+
+/* Details keeps its summary in flow — it's a button, not a label. */
+.vp-doc .custom-block.details {
+  padding-top: 14px;
 }
 .vp-doc .custom-block.details summary {
   cursor: pointer;
   user-select: none;
-  margin-bottom: 0;
-}
-.vp-doc .custom-block.details[open] summary {
-  margin-bottom: 8px;
+  font-weight: 800;
+  font-size: 0.92rem;
 }
 
 @media (max-width: 640px) {
   .vp-doc .custom-block {
-    padding: 12px 14px;
+    padding: 18px 14px 12px;
   }
 }

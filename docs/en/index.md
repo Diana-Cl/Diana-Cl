@@ -9,10 +9,9 @@ description: Personal notes on technology and security
 # Diana's notes
 
 <p class="intro">
-This is where I write down things I needed once and don't want to look up
-again: setting up a worker, Termux odds and ends, keeping the internet
-alive when the power goes out, and occasionally poker. Some notes are
-complete walkthroughs; others are only as detailed as I needed them to be.
+Things I needed once and don't want to look up again: setting up a
+worker, Termux odds and ends, keeping the internet alive when the power
+goes out, and occasionally poker.
 </p>
 
 <p class="intro">

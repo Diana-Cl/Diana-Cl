@@ -13,7 +13,7 @@ const fa = computed(() => lang.value.startsWith('fa'))
     <p class="intro">
       {{
         fa
-          ? 'یا لینک اشتباه است، یا یادداشت جابه‌جا شده. از فهرست یادداشت‌ها پیدایش می‌کنید.'
+          ? 'یا لینک اشتباهه، یا یادداشت جابه‌جا شده. توی فهرست پیداش می‌کنی.'
           : 'Either the link is wrong or the note moved. The index should have it.'
       }}
     </p>

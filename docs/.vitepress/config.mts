@@ -111,7 +111,7 @@ export default defineConfig({
           text: 'ویرایش این صفحه در گیت‌هاب',
         },
         footer: {
-          message: 'یادداشت‌هایی که برای خودم نوشته‌ام؛ شاید به کار شما هم بیاید.',
+          message: 'یادداشت‌هایی که برای خودم نوشتم؛ شاید به کار شما هم بیاد.',
           copyright: 'Diana',
         },
         nav: [
@@ -172,7 +172,7 @@ export default defineConfig({
           text: 'Edit this page on GitHub',
         },
         footer: {
-          message: 'Notes I wrote for myself. They might be useful to you too.',
+          message: 'Notes I wrote for myself — they might come in handy for you too.',
           copyright: 'Diana',
         },
         nav: [
