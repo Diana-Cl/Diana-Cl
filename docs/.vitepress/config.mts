@@ -96,7 +96,6 @@ export default withMermaid(defineConfig({
         nav: [
           { text: '🏠 خانه', link: '/' },
           { text: '📚 یادداشت‌ها', link: '/topics/' },
-          { text: '🪟 فعال‌سازی ویندوز', link: '/wa/' },
         ],
         sidebar: {
           '/topics/': [
@@ -123,70 +122,6 @@ export default withMermaid(defineConfig({
                 { text: 'آپگرید PHP روی CentOS 7', link: '/topics/Upgrade-PHP-version-on-CentOS-7' },
               ]
             }
-          ],
-          '/wa/': [
-            {
-              text: 'راهنمای فعال‌سازی',
-              collapsed: true,
-              items: [
-                { text: 'فعال‌سازی با روش HWID', link: '/wa/' },
-                { text: 'فعال‌سازی با روش KMS', link: '/wa/kms' },
-                { text: 'مقایسه انواع روش‌ها', link: '/wa/chart' },
-                { text: 'دانلود ویندوز – آفیس', link: '/wa/genuine-installation-media' },
-              ],
-            },
-            {
-              text: 'روش‌های فعال‌سازی',
-              collapsed: true,
-              items: [
-                { text: 'جزئیات روش HWID', link: '/wa/hwid' },
-                { text: 'جزئیات روش Ohook', link: '/wa/ohook' },
-                { text: 'جزئیات روش TSforge', link: '/wa/tsforge' },
-                { text: 'جزئیات روش KMS38', link: '/wa/kms38' },
-                { text: 'جزئیات روش Online KMS', link: '/wa/online_kms' },
-                { text: 'تغییر نسخه ویندوز', link: '/wa/change_windows_edition' },
-                { text: 'تغییر نسخه آفیس', link: '/wa/change_office_edition' },
-                { text: 'پوشه‌های $OEM$', link: '/wa/oem-folder' },
-                { text: 'سوئیچ‌ها در خط فرمان', link: '/wa/command_line_switches' },
-              ],
-            },
-            {
-              text: 'جزئیات فنی',
-              collapsed: true,
-              items: [
-                { text: 'ویندوز ۱۰ بعد از پایان پشتیبانی', link: '/wa/windows10_eol' },
-                { text: 'حذف بدافزارها', link: '/wa/remove_malware' },
-                { text: 'نصب تمیز و اصولی ویندوز', link: '/wa/clean_install_windows' },
-                { text: 'لایسنس آفیس اصل نیست', link: '/wa/office-license-is-not-genuine' },
-                { text: 'مشکل سرورهای لایسنس', link: '/wa/licensing-servers-issue' },
-                { text: 'مشکلات ناشی از اسپوفرهای گیم', link: '/wa/issues_due_to_gaming_spoofers' },
-                { text: 'مشکلات تغییر نسخه', link: '/wa/change_edition_issues' },
-                { text: 'نسخه‌های ارزیابی', link: '/wa/evaluation_editions' },
-                { text: 'رفع مشکل پاورشل', link: '/wa/fix_powershell' },
-                { text: 'رفع مشکل سرویس‌های ویندوز', link: '/wa/fix_service' },
-                { text: 'رفع مشکل رجیستری WPA', link: '/wa/fix-wpa-registry' },
-                { text: 'آپگرید تعمیری در محل', link: '/wa/in-place_repair_upgrade' },
-                { text: 'نصب سفارشی Office c2r', link: '/wa/office_c2r' },
-              ],
-            },
-            {
-              text: 'راهنمای فعال‌سازی دستی',
-              collapsed: true,
-              items: [
-                { text: 'نصب دستی HWID', link: '/wa/manual_hwid_activation' },
-                { text: 'نصب دستی Ohook', link: '/wa/manual_ohook_activation' },
-                { text: 'نصب دستی KMS38', link: '/wa/manual_kms38_activation' },
-              ],
-            },
-            {
-              text: 'پشتیبانی',
-              collapsed: true,
-              items: [
-                { text: 'گزارش مشکلات', link: '/wa/troubleshoot' },
-                { text: 'سوالات متداول', link: '/wa/faq' },
-                { text: 'منابع', link: '/wa/credits' },
-              ],
-            },
           ],
         },
       },
@@ -216,7 +151,6 @@ export default withMermaid(defineConfig({
         nav: [
           { text: '🏠 Home', link: '/en/' },
           { text: '📚 Notes', link: '/en/topics/' },
-          { text: '🪟 Windows Activation', link: '/en/wa/' },
         ],
         sidebar: {
           '/en/topics/': [
@@ -238,70 +172,6 @@ export default withMermaid(defineConfig({
                 { text: 'Cloudflare Back-end Selector', link: '/en/topics/cf-backend-selector' },
               ]
             }
-          ],
-          '/en/wa/': [
-            {
-              text: 'Activation Guides',
-              collapsed: true,
-              items: [
-                { text: 'HWID Activation', link: '/en/wa/' },
-                { text: 'KMS Activation', link: '/en/wa/kms' },
-                { text: 'Methods Chart', link: '/en/wa/chart' },
-                { text: 'Download Windows / Office', link: '/en/wa/genuine-installation-media' },
-              ],
-            },
-            {
-              text: 'Activation Methods',
-              collapsed: true,
-              items: [
-                { text: 'HWID Method Details', link: '/en/wa/hwid' },
-                { text: 'Ohook Method Details', link: '/en/wa/ohook' },
-                { text: 'TSforge Method Details', link: '/en/wa/tsforge' },
-                { text: 'KMS38 Method Details', link: '/en/wa/kms38' },
-                { text: 'Online KMS Method Details', link: '/en/wa/online_kms' },
-                { text: 'Change Windows Edition', link: '/en/wa/change_windows_edition' },
-                { text: 'Change Office Edition', link: '/en/wa/change_office_edition' },
-                { text: ' $OEM$ Folders', link: '/en/wa/oem-folder' },
-                { text: 'Switches in Command line', link: '/en/wa/command_line_switches' },
-              ],
-            },
-            {
-              text: 'Technical Details',
-              collapsed: true,
-              items: [
-                { text: 'Win 10 After End-Of-Life', link: '/en/wa/windows10_eol' },
-                { text: 'Remove Malware', link: '/en/wa/remove_malware' },
-                { text: 'Clean Install Windows', link: '/en/wa/clean_install_windows' },
-                { text: 'Office License Is Not Genuine', link: '/en/wa/office-license-is-not-genuine' },
-                { text: 'Licensing Servers Issue', link: '/en/wa/licensing-servers-issue' },
-                { text: 'Issues Due To Gaming Spoofers', link: '/en/wa/issues_due_to_gaming_spoofers' },
-                { text: 'Change Edition Issues', link: '/en/wa/change_edition_issues' },
-                { text: 'Evaluation Editions', link: '/en/wa/evaluation_editions' },
-                { text: 'Fix Powershell', link: '/en/wa/fix_powershell' },
-                { text: 'Fix Windows Services', link: '/en/wa/fix_service' },
-                { text: 'Fix WPA Registry', link: '/en/wa/fix-wpa-registry' },
-                { text: 'In-place Repair Upgrade', link: '/en/wa/in-place_repair_upgrade' },
-                { text: 'Office c2r Custom Install', link: '/en/wa/office_c2r' },
-              ],
-            },
-            {
-              text: 'Manual Activation Guides',
-              collapsed: true,
-              items: [
-                { text: 'Manual HWID activation', link: '/en/wa/manual_hwid_activation' },
-                { text: 'Manual Ohook activation', link: '/en/wa/manual_ohook_activation' },
-                { text: 'Manual KMS38 activation', link: '/en/wa/manual_kms38_activation' },
-              ],
-            },
-            {
-              text: 'Support',
-              collapsed: true,
-              items: [
-                { text: 'Troubleshoot', link: '/en/wa/troubleshoot' },
-                { text: 'FAQ', link: '/en/wa/faq' },
-                { text: 'Credits', link: '/en/wa/credits' },
-              ],
-            },
           ],
         },
       },
