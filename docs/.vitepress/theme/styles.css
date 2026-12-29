@@ -1,258 +1,222 @@
-:root:where(:lang(fa)) {
-  --vp-font-family-base:
-    'Vazirmatn', 'Inter', ui-sans-serif, system-ui, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+/*
+ * Site chrome and the home / index pages.
+ * Reading styles for inside a note live in custom.css.
+ */
+
+::selection {
+  background: var(--vp-c-brand-soft);
 }
 
-:root {
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: -webkit-linear-gradient(
-    120deg,
-    #bd34fe 30%,
-    #41d1ff
-  );
-  --vp-home-hero-image-background-image: linear-gradient(
-    -45deg,
-    #bd34fe 50%,
-    #47caff 50%
-  );
-  --vp-home-hero-image-filter: blur(44px);
+:focus-visible {
+  outline: 2px solid var(--vp-c-brand-2);
+  outline-offset: 2px;
 }
 
-@media (min-width: 640px) {
-  :root {
-    --vp-home-hero-image-filter: blur(56px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }
 
-@media (min-width: 960px) {
-  :root {
-    --vp-home-hero-image-filter: blur(68px);
-  }
+/* Nav: a hairline under it, title in ink, nothing floating. */
+.VPNavBar {
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.VPNavBarTitle .title {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.VPNavBarMenuLink {
+  font-weight: 600;
+}
+.VPNavBarMenuLink.active {
+  color: var(--vp-c-brand-1);
 }
 
-.VPHero .VPImage {
-  filter: drop-shadow(-2px 4px 6px rgba(0, 0, 0, 0.2));
-  padding: 18px;
+/* Sidebar: the current note is marked with a gold rule on the reading
+   side instead of a filled pill. */
+.VPSidebarItem .item {
+  border-inline-start: 2px solid transparent;
+  padding-inline-start: 10px;
+  margin-inline-start: -12px;
+}
+.VPSidebarItem.is-active > .item {
+  border-inline-start-color: var(--vp-c-brand-2);
+}
+.VPSidebarItem.is-active > .item .link .text {
+  color: var(--vp-c-brand-1);
+  font-weight: 700;
 }
 
-img[src='/search.png'] {
-  width: 100%;
-  aspect-ratio: 1 / 1;
+/* Buttons, where the default theme still uses them: square-ish, flat. */
+.VPButton {
+  border-radius: 6px !important;
+  font-weight: 700;
 }
 
-.poker-table {
+/*
+ * Home and notes index.
+ *
+ * Deliberately not a hero + feature cards + post grid. It reads like the
+ * first pages of a notebook: a short paragraph in the author's own words,
+ * then an index — date in the margin, title, one line about the note.
+ */
+.notebook {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 56px 24px 72px;
+}
+.notebook .header-anchor {
+  display: none;
+}
+.notebook h1 {
+  font-size: 2.1rem;
+  line-height: 1.35;
+  font-weight: 850;
+  margin: 0 0 14px;
+}
+.notebook .intro {
+  font-size: 1.05rem;
+  line-height: 2;
+  color: var(--vp-c-text-2);
+  margin: 0 0 8px;
+  max-width: 62ch;
+}
+.notebook .intro a {
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.notebook .intro a:hover {
+  text-decoration: underline;
+}
+.notebook h2 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--vp-c-text-2);
+  margin: 44px 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--vp-c-text-1);
+}
+.notebook .more {
+  margin-top: 28px;
+  font-weight: 700;
+}
+.notebook .more a {
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.notebook .more a:hover {
+  text-decoration: underline;
+}
+
+/* One row of the index. See NoteIndex.vue. */
+.note-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.note-index li {
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.note-index a {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  align-items: baseline;
+  gap: 18px;
+  padding: 13px 2px;
+  color: inherit;
+  text-decoration: none;
 }
-
-.poker-card {
-  width: 64px;
-  height: 90px;
-  border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  font-family: 'Segoe UI', 'Vazirmatn', sans-serif;
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 6px;
-  box-sizing: border-box;
-  transition: transform 0.2s ease;
+.note-index .when {
+  flex: 0 0 92px;
+  font-size: 0.82rem;
+  color: var(--vp-c-text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-
-.poker-card:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+.note-index .what {
+  min-width: 0;
 }
-
-.dark .poker-card {
-  background: #f8fafc;
-  border: 1px solid #94a3b8;
-}
-
-.poker-card.red {
-  color: #e11d48;
-}
-.poker-card.black {
-  color: #1e293b;
-}
-
-.poker-corner {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  text-align: left;
-  line-height: 1;
-}
-
-.poker-corner .rank {
-  font-size: 0.95rem;
-  font-weight: bold;
-}
-
-.poker-corner .suit {
-  font-size: 0.55rem;
+.note-index .title {
   display: block;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.note-index a:hover .title {
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.note-index .about {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--vp-c-text-2);
   margin-top: 1px;
 }
 
-
-.big-suit {
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  font-size: 2rem;
-  opacity: 0.9;
+@media (max-width: 640px) {
+  .notebook {
+    padding: 36px 18px 56px;
+  }
+  .notebook .header-anchor {
+  display: none;
+}
+.notebook h1 {
+    font-size: 1.7rem;
+  }
+  .note-index a {
+    flex-direction: column;
+    gap: 1px;
+    padding: 11px 2px;
+  }
+  .note-index .when {
+    flex: none;
+  }
 }
 
-.poker-card:not(.face) .big-suit {
-  font-size: 2rem;
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  opacity: 0.9;
-}
-
-.poker-card.face .big-suit {
-  font-size: 2.2rem;
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-}
-
-.poker-card.king .big-suit::before {
-  content: '👑';
-}
-.poker-card.queen .big-suit::before {
-  content: '👸';
-}
-.poker-card.jack .big-suit::before {
-  content: '🪖';
-}
-
-.big-svg {
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  width: 28px;
-  height: 28px;
-  opacity: 0.95;
-}
-
-.poker-card.info {
-  background: #ffffff;
-  color: #0f172a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  text-align: center;
-  font-family: var(--vp-font-family-base);
-  font-size: 0.75rem;
-  font-weight: bold;
-  padding: 6px;
-  box-sizing: border-box;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.dark .poker-card.info {
-  background: #f8fafc;
-  color: #1e293b;
-  border: 1px solid #94a3b8;
-}
-
-.poker-card.info .corner-suit {
-  position: absolute;
-  font-size: 0.75rem;
-  opacity: 0.8;
-}
-
-.poker-card.info .top-left { top: 3px; left: 3px; }
-.poker-card.info .top-right { top: 3px; right: 3px; }
-.poker-card.info .bottom-left { bottom: 3px; left: 3px; }
-.poker-card.info .bottom-right { bottom: 3px; right: 3px; }
-
-.poker-card.info .info-text {
-  padding: 0 6px;
-}
-
-.poker-row {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.poker-label {
-  font-family: var(--vp-font-family-base);
-  font-size: 0.95rem;
-  font-weight: 500;
-  text-align: center;
-  margin: 0.25rem auto 0.25rem;
-  color: var(--vp-c-text-1);
-}
-
-
+/*
+ * Poker hands in the Texas Hold'em note: rows of card images written as
+ * raw HTML in the markdown. Only these classes are used anywhere; the
+ * old stylesheet also carried a full CSS playing-card implementation for
+ * a component no page ever rendered.
+ */
 .poker-hand {
   display: flex;
-  gap: 0.5rem;
+  gap: 6px;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  margin: 1rem 0;
-transition: transform 0.2s ease;
+  margin: 18px 0;
+  direction: ltr;
 }
-
-.poker-hand:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
-}
-
 .poker-hand img {
   width: 64px;
   height: 90px;
-  border-radius: 1px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  cursor: pointer;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
-
-.poker-hand img:hover {
-  transform: scale(1.1);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+.poker-hand img.highlight {
+  outline: 2px solid var(--vp-c-brand-2);
+  outline-offset: 1px;
 }
-
-.dark .poker-hand img.highlight {
-  outline: 1px solid gold;
-  outline-offset: -1px;
-  box-shadow: 0 0 20px gold;
-}
-
 .poker-hand .info-card {
   width: 64px;
   height: 90px;
-  border-radius: 6px;
-  background: white;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  border-radius: 4px;
+  background: #fffdf8;
+  color: #29241b;
+  border: 1px solid var(--vp-c-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
   text-align: center;
   padding: 4px;
-  font-family: var(--vp-font-family-base);
-  color: #333;
+  box-sizing: border-box;
 }
-
-.viewer-no img {
-  pointer-events: none;
-}
-

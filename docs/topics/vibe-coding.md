@@ -1,3 +1,8 @@
+---
+title: 'Vibe Coding'
+description: 'فهرستی از ابزارها و مرجع‌های برنامه‌نویسی با کمک هوش مصنوعی'
+---
+
 # Awesome Vibe Coding [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
 
 > A hand-picked collection of tools and references for building software with the help of AI—through prompts, iterations, and exploration.

@@ -1,247 +1,147 @@
-/**
- * The main font for the Persian language.
- * -------------------------------------------------------------------------- */
-:root:where(:lang(fa)) {
-  --vp-font-family-base:
-    'Vazirmatn', 'Inter', ui-sans-serif, system-ui, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+/*
+ * Reading experience inside a note: typography, code, tables, callouts.
+ * Site chrome (nav, sidebar, home page, poker cards) lives in styles.css.
+ */
+
+/* Persian needs more air between lines than Latin text does. */
+:root:where(:lang(fa)) .vp-doc {
+  line-height: 1.95;
+}
+:root:where(:lang(fa)) .vp-doc p,
+:root:where(:lang(fa)) .vp-doc li {
+  line-height: 1.95;
 }
 
-/**
- * Hero styles on the home page
- * -------------------------------------------------------------------------- */
-:root {
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: -webkit-linear-gradient(120deg, #bd34fe 30%, #41d1ff);
-  --vp-home-hero-image-background-image: linear-gradient(-45deg, #bd34fe 50%, #47caff 50%);
-  --vp-home-hero-image-filter: blur(44px);
+.vp-doc h1 {
+  letter-spacing: 0;
+  font-weight: 800;
 }
-@media (min-width: 640px) { :root { --vp-home-hero-image-filter: blur(56px); } }
-@media (min-width: 960px) { :root { --vp-home-hero-image-filter: blur(68px); } }
-
-.VPHero .VPImage {
-  filter: drop-shadow(-2px 4px 6px rgba(0, 0, 0, 0.2));
-  padding: 18px;
+.vp-doc h2 {
+  border-top: 1px solid var(--vp-c-divider);
+  padding-top: 20px;
+  font-weight: 750;
+}
+.vp-doc h3 {
+  font-weight: 700;
 }
 
-img[src='/search.png'] {
-  width: 100%;
-  aspect-ratio: 1 / 1;
+/* Links: gold, underlined only on hover — a wall of underlines in a long
+   Persian note is hard to read. */
+.vp-doc a {
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.vp-doc a:hover {
+  text-decoration: underline;
 }
 
-/**
- * LEFT-TO-RIGHT (LTR) SECTION 
- * 
- * 1. Automatic left-to-right sorting of code blocks and shortcodes.
- * -------------------------------------------------------------------------- */
+/* Code and anything explicitly left-to-right stay left-to-right, even
+   inside a Persian paragraph. */
 :is(pre, code) {
   direction: ltr;
   text-align: left;
-  font-family: 'Cascadia Code', 'JetBrains Mono', 'Fira Code', monospace;
 }
-
-/**
- * 2. Class to left align a specific element (like a title)
- * -------------------------------------------------------------------------- */
-.ltr {
-  direction: ltr;
-  text-align: left;
-}
-
-/**
- * 3. Class for left-scrolling an entire section (container)
- * -------------------------------------------------------------------------- */
+.ltr,
 .ltr-container {
   direction: ltr;
   text-align: left;
 }
-
-/**
- * VitePress Custom Blocks
- * -------------------------------------------------------------------------- */
-
-/**
- * Base
- * -------------------- */
-.vp-doc .custom-block {
-  border-radius: 14px;
-  padding: 18px 20px;
-  margin: 24px 0;
-  border-width: 1px;
-  border-style: solid;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+.vp-doc :not(pre) > code {
+  direction: ltr;
+  unicode-bidi: embed;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
 }
 
-/**
- * Title & Summary
- * ------------------------ */  
+/* Screenshots: a hairline frame so white screenshots don't bleed into the
+   paper background. */
+.vp-doc img {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+}
+.viewer-no img {
+  border: 0;
+  pointer-events: none;
+}
+
+/* Wide tables scroll sideways instead of squeezing on a phone. */
+.vp-doc table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.vp-doc th {
+  background-color: var(--vp-c-bg-soft);
+  font-weight: 700;
+}
+
+/* A quote is a margin note, not a banner. */
+.vp-doc blockquote {
+  border-inline-start: 3px solid var(--vp-c-brand-2);
+  color: var(--vp-c-text-2);
+  padding-inline-start: 16px;
+}
+
+/*
+ * Callouts. Plain titles, a rule on the reading side, no emoji badges and
+ * no hover lift — these are asides in a notebook, not feature cards.
+ */
+.vp-doc .custom-block {
+  border: 1px solid var(--vp-c-divider);
+  border-inline-start: 3px solid var(--vp-c-border);
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin: 20px 0;
+}
 .vp-doc .custom-block-title,
 .vp-doc .custom-block.details summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 800;
-  line-height: 1.6;
+  margin-bottom: 8px;
 }
-
-/* Fix font issue with backticks in title */
 .vp-doc .custom-block-title code,
 .vp-doc .custom-block summary code {
-  font-family: var(--vp-font-family-base) !important;
-  font-weight: inherit;
-  font-size: inherit;
+  font-family: var(--vp-font-family-base);
   direction: inherit;
 }
-
-/**
- * Text
- * -------------------------------- */
 .vp-doc .custom-block > :last-child {
   margin-bottom: 0;
 }
-
-/**
- * TIP 
- * ---------------------- */
 .vp-doc .custom-block.tip {
-  border-color: color-mix(in srgb, var(--vp-c-tip-1) 28%, transparent);
-  background-color: var(--vp-custom-block-tip-bg);
+  border-inline-start-color: var(--vp-c-brand-2);
 }
 .vp-doc .custom-block.tip .custom-block-title {
-  color: var(--vp-c-tip-1);
-  background-color: var(--vp-c-tip-soft);
+  color: var(--vp-c-brand-1);
 }
-.vp-doc .custom-block.tip .custom-block-title::before {
-  content: '💡';
-}
-
-/**
- * WARNING 
- * -------------------------- */
 .vp-doc .custom-block.warning {
-  border-color: color-mix(in srgb, var(--vp-c-warning-1) 28%, transparent);
-  background-color: var(--vp-custom-block-warning-bg);
+  border-inline-start-color: var(--vp-c-warning-2);
 }
 .vp-doc .custom-block.warning .custom-block-title {
   color: var(--vp-c-warning-1);
-  background-color: var(--vp-c-warning-soft);
 }
-.vp-doc .custom-block.warning .custom-block-title::before {
-  content: '⚠️';
+.vp-doc .custom-block.danger,
+.vp-doc .custom-block.caution {
+  border-inline-start-color: var(--vp-c-danger-2);
 }
-
-/**
- * DANGER 
- * ------------------------- */
-.vp-doc .custom-block.danger {
-  border-color: color-mix(in srgb, var(--vp-c-danger-1) 28%, transparent);
-  background-color: var(--vp-custom-block-danger-bg);
-}
-.vp-doc .custom-block.danger .custom-block-title {
+.vp-doc .custom-block.danger .custom-block-title,
+.vp-doc .custom-block.caution .custom-block-title {
   color: var(--vp-c-danger-1);
-  background-color: var(--vp-c-danger-soft);
 }
-.vp-doc .custom-block.danger .custom-block-title::before {
-  content: '🚫';
-}
-
-/**
- * INFO 
- * --------------- */
-.vp-doc .custom-block.info {
-  border-color: color-mix(in srgb, var(--vp-c-brand-1) 25%, transparent);
-  background-color: var(--vp-custom-block-info-bg, var(--vp-c-default-soft));
-}
-.vp-doc .custom-block.info .custom-block-title {
-  color: var(--vp-c-brand-1);
-  background-color: var(--vp-c-brand-soft);
-}
-.vp-doc .custom-block.info .custom-block-title::before {
-  content: 'ℹ️';
-}
-
-/**
- * NOTE 
- * ----------------------- */
-.vp-doc .custom-block.note {
-  border-color: color-mix(in srgb, var(--vp-c-note-1, var(--vp-c-text-2)) 28%, transparent);
-  background-color: var(--vp-custom-block-note-bg, var(--vp-c-default-soft));
-}
-.vp-doc .custom-block.note .custom-block-title {
-  color: var(--vp-c-note-1, var(--vp-c-text-1));
-  background-color: var(--vp-c-note-soft, var(--vp-c-bg-soft));
-}
-.vp-doc .custom-block.note .custom-block-title::before {
-  content: '📝';
-}
-
-/**
- * DETAILS 
- * ----------------------- */
-.vp-doc .custom-block.details {
-  border-color: var(--vp-c-divider);
-  background-color: var(--vp-custom-block-details-bg, var(--vp-c-bg-soft));
-}
-
 .vp-doc .custom-block.details summary {
   cursor: pointer;
-  margin-bottom: 0;
   user-select: none;
-  color: var(--vp-c-text-1);
-  background-color: var(--vp-c-default-soft);
-  transition: background-color 0.2s;
+  margin-bottom: 0;
 }
-
-.vp-doc .custom-block.details summary:hover {
-  background-color: var(--vp-c-gray-soft);
-}
-
 .vp-doc .custom-block.details[open] summary {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
-.vp-doc .custom-block.details summary::before {
-  content: '▶';
-  display: inline-block;
-  font-size: 0.75rem;
-  transition: transform 0.2s ease;
-}
-
-/* 
- * Arrow rotation when opening Details in RTL mode
- * ----------------------------------66666------- */
-:root:where(:lang(fa)) .vp-doc .custom-block.details summary::before {
-  transform: rotate(180deg);
-}
-:root:where(:lang(fa)) .vp-doc .custom-block.details[open] summary::before {
-  transform: rotate(90deg);
-}
-
-/**
- * Hover 
- * -------------------- */
-@media (hover: hover) {
-  .vp-doc .custom-block:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
-  }
-}
-
-/**
- * Mobile 
- * --------------------- */
 @media (max-width: 640px) {
   .vp-doc .custom-block {
-    padding: 15px 16px;
-    border-radius: 12px;
-  }
-
-  .vp-doc .custom-block-title,
-  .vp-doc .custom-block.details summary {
-    font-size: 0.9rem;
+    padding: 12px 14px;
   }
 }

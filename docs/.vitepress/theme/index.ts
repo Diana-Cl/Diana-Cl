@@ -1,42 +1,41 @@
-
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import { useRoute } from 'vitepress'
 
+import Layout from './Layout.vue'
 import Ltr from './components/Ltr.vue'
-import CopyLink from './components/CopyLink.vue'
-import DocFooter from './components/DocFooter.vue'
-import PokerHand from './components/PokerHand.vue'
+import NoteIndex from './components/NoteIndex.vue'
 import CitationLink from './components/CitationLink.vue'
 
 import imageViewer from 'vitepress-plugin-image-viewer'
-import vImageViewer from 'vitepress-plugin-image-viewer/lib/vImageViewer.vue'
 import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
-import { NolebaseInlineLinkPreview } from '@nolebase/vitepress-plugin-inline-link-preview/client'
 
-import '@nolebase/vitepress-plugin-inline-link-preview/client/style.css'
 import 'viewerjs/dist/viewer.min.css'
 
-import './styles.css'
-import './custom.css'
+import './fonts.css'
 import './vars.css'
+import './custom.css'
+import './styles.css'
 
 export default {
   extends: DefaultTheme,
+  Layout,
 
   enhanceApp({ app }) {
-    app.component('vImageViewer', vImageViewer)
-    app.component('NolebaseInlineLinkPreview', NolebaseInlineLinkPreview)
-    app.component('PokerHand', PokerHand)
-    app.component('CitationLink', CitationLink)
+    // Only what the notes actually use. PokerHand, CopyLink and DocFooter
+    // were registered globally for years without a single page rendering
+    // them; registering a component ships it to every visitor.
     app.component('Ltr', Ltr)
-    app.component('CopyLink', CopyLink)
+    app.component('NoteIndex', NoteIndex)
+    app.component('CitationLink', CitationLink)
 
     enhanceAppWithTabs(app)
   },
 
   setup() {
+    // Click a screenshot to see it full size. The poker hands opt out
+    // with .viewer-no.
     const route = useRoute()
     imageViewer(route)
-  }
+  },
 } satisfies Theme
