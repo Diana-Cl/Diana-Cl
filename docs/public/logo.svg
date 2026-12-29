@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Diana">
+  <rect x="3" y="3" width="26" height="26" rx="4" fill="none" stroke="#966600" stroke-width="2.4"/>
+  <circle cx="10" cy="11" r="1.7" fill="#c39026"/>
+  <path d="M15 11h9" stroke="#966600" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="10" cy="16.5" r="1.7" fill="#c39026"/>
+  <path d="M15 16.5h7" stroke="#966600" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="10" cy="22" r="1.7" fill="#c39026"/>
+  <path d="M15 22h8" stroke="#966600" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

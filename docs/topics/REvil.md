@@ -4,6 +4,7 @@ outline: deep
 1lang: 'fa-IR'
 dir: 'rtl'
 title: 'REvil امپراتوری سایبری'
+sidebar: "امپراتوری سایبری"
 description: 'از ظهور تا سقوط'
 date: 2025-05-05
 editLink: true

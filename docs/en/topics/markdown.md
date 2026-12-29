@@ -5,6 +5,7 @@ lang: en-US
 dir: ltr
 
 title: "Complete Markdown Tutorial"
+sidebar: "Markdown"
 description: "Comprehensive Markdown tutorial — learn full text writing and formatting from beginner to advanced"
 
 date: 2026-6-12
@@ -176,7 +177,7 @@ No article is complete without links and images.
 
 ### Links
 
-The general format for a link is: [link text](URL)
+The general format for a link is: `[link text](URL)`
 
 ```markdown  
 You can use [Google](https://www.google.com) for searching.  
@@ -193,7 +194,7 @@ Or
 ### Images
 
 Adding an image is very similar to a link, just add a ! at the beginning.
-Format: ![alt text](image URL)
+Format: `![alt text](image URL)`
 
 Alt text is for when the image doesn't load and is also important for accessibility.
 

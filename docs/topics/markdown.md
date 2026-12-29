@@ -5,6 +5,7 @@ lang: fa-IR
 dir: rtl
 
 title: آموزش Markdown
+sidebar: "آموزش Markdown"
 description: "آموزش جامع Markdown؛ یادگیری کامل نگارش و قالب‌بندی متن از مقدماتی تا پیشرفته"
 
 date: 2026-06-12

@@ -4,396 +4,744 @@ outline: deep
 lang: "en-US"
 dir: ltr
 title: "ZiZifn Worker Setup Guide"
-description: "Step-by-step tutorial on forking the repository, retrieving Cloudflare credentials, deploying automatically with GitHub Actions, and generating VLESS proxy configurations."
-date: 2026-10-07
+sidebar: "Serverless runtime"
+description: "Step-by-step guide to forking the project, getting your Cloudflare details, auto-deploying the worker to one or more accounts with GitHub Actions, and generating VLESS proxy configs"
+date: 2026-12-06
 category: "Tools & Servers"
 icon: "⚙️"
 editLink: true
 head:
   - - meta
     - name: description
-      content: Complete tutorial for deploying a WebAssembly & Rust-based VLESS proxy on Cloudflare Workers using GitHub Actions.
+      content: Complete guide to deploying a VLESS proxy on a Cloudflare Worker with GitHub Actions, with an external panel on GitHub Pages, an obfuscated build, multi-account support, NAT64 and ProxyIP selection
   - - meta
     - name: keywords
-      content: Serverless Runtime, cloudflare worker, vless proxy, github actions, rust wasm, zizifn, wrangler deploy
+      content: Serverless Runtime, cloudflare worker, vless proxy, github actions, javascript obfuscator, github pages, zizifn, wrangler deploy, nat64, proxyip, multi account
 ---
 
-# Comprehensive Deployment & Setup Guide
+# Complete Setup & Deployment Guide {#intro}
 
-**Step-by-step guide to forking, configuring security secrets, running GitHub Actions, and obtaining VLESS subscription links** {#serverless-runtime}
+**Step-by-step guide to forking, configuring the security secrets, running the GitHub Action, and getting your VLESS subscription links**
 
 <br/>
 <p align="center">
   <img src="/zizifn/pic.png" alt="Zizifn-Main-Page" >
+</p>
+<p align="center">
+  <img src="/zizifn/pic-2.png" alt="Zizifn-Main-Page" >
 </p><br/>
 
-The **zizifn** project is a secure proxy configuration based on the VLESS-WS-TLS/TCP protocol. Specific core components are developed in Rust and compiled to WebAssembly (Wasm), running seamlessly on Cloudflare Workers using Wrangler. To deploy this project on your personal Cloudflare account, follow the step-by-step instructions below.
+The **zizifn** project is a secure proxy config based on the VLESS-WS-TLS/TCP protocol, written entirely in JavaScript (the old Rust/WASM module is retired and removed, and protocol header parsing is now done in plain JavaScript). Its panel is served separately from the worker, on GitHub Pages, and at deploy time the worker code is first bundled and obfuscated, then run on a Cloudflare Worker with the Wrangler tool. To get this project running on your own account, follow the steps below one by one.
+---
+> Note: without a GitHub account and a Cloudflare account you can't use this project. There's no copy-pasting a piece of code into the Cloudflare Worker editor.
 
-> **Cloudflare Errors 1101 and 1102**  
->  
-> In this new architecture, there is no need for junk code inside JavaScript, heavy obfuscation, or function renaming!  
-> The critical section that triggered these errors has been completely rewritten in Rust, compiled into Wasm, and deployed efficiently.
+## What's new in the latest version {#changes}
+
+- **External panel on GitHub Pages**: the panel is no longer inside the worker bundle; at runtime the worker fetches the panel template from GitHub Pages (needs one activation step during setup, see [Step 4](#pages))
+- **Obfuscated build**: at deploy time the worker code is bundled with esbuild and obfuscated with javascript-obfuscator, with a random seed on every build; only the final output gets deployed, not the raw source
+- **Rust/WASM retired**: the Rust module is gone and the whole project is plain JavaScript; the deploy action now runs on Node only
+- **Clash groups with `include-all`**: both Clash Meta output groups (the select group and the AUTO url-test group) use `include-all: true`, so every proxy joins the groups automatically
+- **Fallback chain**: direct connection ← ProxyIP ← NAT64
+- **ProxyIP selection** by country and risk score, right from inside the panel
+- **Deploy to 4 accounts at once** with a single action run, with a custom name, ProxyIP and UUID for each worker
+- **Option to unlock Google AI Studio and Gemini** with one checkbox at deploy time
+- An Enhanced subscription link, made for the shitty state of Iran's internet, for the PattNG and v2rayNG clients.
+- A dedicated **Clash Meta** subscription and fragment config building (PattNG) inside the panel.
+
+::: tip About Cloudflare errors 1101 and 1102
+Error **1101** on paper means the worker code threw an exception at runtime, and **1102** means the worker went over its resource limits (CPU or memory). But practical experience with this project has shown that for this family of workers, uploading the raw source has for a while now come back with 1101 even before the code runs, and no log gets recorded either; that's why this project only deploys through the action, with the obfuscated build and the external panel. If you run into one of them, see the [troubleshooting](#troubleshooting) section.
+:::
 
 <br/>
 
-<h2>📚 Table of Contents</h2>
+## 📚 Table of contents
+- [Introducing the project](#intro)
+- [Recent changes](#changes)
+- [Step 1: Fork the repository](#fork)
+- [Step 2: Get an API token from Cloudflare](#token-time)
+  - [Create a token with Worker edit access](#api-token)
+- [Step 3: Set up the secrets on GitHub](#enviroments)
+- [Step 4: Enable GitHub Pages](#pages)
+- [Step 5: Run the GitHub Action](#manual-deploy)
+- [Step 6: Deploy to multiple accounts at once](#multi-account)
+  - [Add a new account](#new-acc)
+  - [A custom name for each worker](#names)
+  - [When a value can come from several places, which one wins?](#which)
+- [Step 7: Fix Gemini and Google AI Studio not opening](#gemini)
+- [How to use it](#how)
+  - [Accessing the management panel](#access)
+  - [Getting the subscription link](#sub)
+    - [Subscription link examples](#sub-ex)
+- [Some panel features](#panel)
+  - [Network information](#network)
+  - [The Xray Core Clients card](#xray-core)
+  - [NAT64 fallback](#nat64)
+  - [Choosing your own ProxyIP](#proxyips)
+  - [Fragment builder](#fragment)
+  - [Your own clean IPs](#define-ips)
+    - [More explanations](#pattng)
+- [Troubleshooting](#troubleshooting)
 
-[[toc]]
+<br/>
 
-<br/> 
+## Step 1: Fork the repository {#fork}
 
-## Step 1: Forking the Repository {#fork}
+First you need to clone a copy of this project onto your own GitHub account.
 
-First, you need to create a copy of this repository on your GitHub account.
+1. Go to the project's main repository page [(link)][1]
 
-1. Go to the project's main repository page [(Link)][1].
+2. At the top of the page, click the **Fork** icon (red arrow).
 
-2. Click on the **Fork** button at the top right of the page (marked with a red arrow).
-
-::: details View Screenshot
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic1.png" alt="How to fork the repository on GitHub" width="1080px" />
+  <img src="/zizifn/pic1.png" alt="How to fork the project on GitHub" width="1080px" />
 </p>
 :::
 
 <br/>
 
-3. On the next page, you can optionally rename your fork; otherwise, leave the default name and click **Create fork** to transfer the project to your account.
+3. On the next page you can pick a custom name for your fork, otherwise just click **Create fork** and the project moves over to your account.
 
-::: details View Screenshot
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic2.png" alt="How to fork the repository on GitHub" width="1080px" />
+  <img src="/zizifn/pic2.png" alt="How to fork the project on GitHub" width="1080px" />
 </p>
 :::
 
 <br/>
 
-## Step 2: Retrieving API Token from Cloudflare {#token}
+## Step 2: Get an API token from Cloudflare {#token-time}
 
-For automated deployment, GitHub Actions requires access to your Cloudflare account. We need two critical credentials:  
+For the automatic deploy, GitHub Actions needs to connect to your Cloudflare account. For that we need two things:
 
-- Cloudflare Account ID
+- CloudFlare Account ID
+- CloudFlare API Token
 
-- Cloudflare API Token
-
-> 
-> Previously, you had to navigate to the Workers & Pages dashboard and copy the Account ID from the bottom of the page. Now, it is displayed directly upon token creation, so we can copy it right from there.
+---
+> We used to have to go into the Workers and Pages page and copy the Account ID from the bottom of the page, but now when you create the token it shows you the ID too, so we copy it from there.
+>
 >
 
 <br/>
 
-### Creating a Token with Worker Edit Permissions {#api}
+### Create a token with Worker edit access {#api-token}
 
-1. Log in to your Cloudflare dashboard.
+1. Log in to the Cloudflare dashboard.
 
-[⚙️ Log in to Cloudflare][2]
+[![Cloudflare](https://img.shields.io/badge/LOGIN-Cloudflare-CD5700?logo=cloudflare&logoColor=F78100)][2]
 
-[🪩 Create a Cloudflare Account][3]
+[![Cloudflare](https://img.shields.io/badge/CREATE_ACCOUNT-Cloudflare-CD5700?logo=cloudflare&logoColor=F78100)][3]
 
-2. Open the navigation menu on the left, type **api** in the **Quick search** field, and select **Account API Tokens** from the search suggestions.
+[![Cloudflare](https://img.shields.io/badge/CREATE_API_TOKEN-Cloudflare-CD5700?logo=cloudflare&logoColor=F78100)][9]
 
-::: details View Screenshot
+2. After logging in, open the left-hand menu at the top of the page and type **api** in the **Quick search** box, then pick **Account API Tokens** from the suggestions.
+
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic3.png" alt="Search for API tokens" width="1080px" />
+  <img src="/zizifn/pic3.png" alt="Searching for the API token" width="1080px" />
+</p>
+
+<p align="center">
+  <img src="/zizifn/pic4.png" alt="Selecting Account API Tokens" width="1080px" />
+</p>
+:::
+
+<br/>
+
+3. Click the **Create Token** button.
+
+::: details View screenshot
+<p align="center">
+  <img src="/zizifn/pic5.png" alt="Clicking Create Token" width="1080px" />
+</p>
+:::
+
+<br/>
+
+4. Give your token a name, then from the ready-made templates (red arrow) click **Edit Cloudflare Workers**.
+
+::: details View screenshot
+<p align="center">
+  <img src="/zizifn/pic6.png" alt="Choosing the token template" width="1080px" />
+</p>
+:::
+
+<br/>
+
+5. In the **Token Expiration** section, set an expiry window based on what you need, then click the review-and-create token option.
+
+::: details View screenshot
+<p align="center">
+  <img src="/zizifn/pic7.png" alt="Choosing the Edit Workers template" width="1080px" />
 </p><br/>
 
+---
+> Keep in mind that when the token expires, the worker doesn't stop working — you just can't deploy it through GitHub anymore. In that case you'd make a new token and swap it in for the old one in the repo settings, or pick No expire from the start so it never expires 🦦😂
+:::
+
+<br/>
+
+6. On this page, copy the token that was created (red arrow). **This token is only shown once**, so if you want to use it on another account too, save it somewhere. The Account ID is also shown at the top of this page (yellow arrow) — copy that too, we'll need it in a bit. Once you're sure you've copied both, click **Done** to close the window; we're done with Cloudflare for now and can put it aside.
+
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic4.png" alt="Select account API tokens" width="1080px" />
+  <img src="/zizifn/pic9.png" alt="Copying the Cloudflare ID and token" width="1080px" />
 </p>
 :::
 
 <br/>
 
-3. Click on the **Create Token** button.
+## Step 3: Set up the secrets on GitHub {#enviroments}
 
-::: details View Screenshot
+Now you need to introduce the details you got to your forked repository on GitHub, so the action can authenticate with your Cloudflare account.
+
+1. In your forked repository, go to the **Settings** tab.
+
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic5.png" alt="Click on Create token" width="1080px" />
+  <img src="/zizifn/pic10.png" alt="Opening the repo settings" width="1080px" />
 </p>
 :::
 
 <br/>
 
-4. Under the template section, find **Edit Cloudflare Workers** (marked with a red arrow) and click **Use template**.
+2. From the menu, click **Secrets and variables** and pick **Actions** from the submenu.
 
-::: details View Screenshot
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic6.png" alt="Change token template" width="1080px" />
-</p><br/>
-
-<p align="center">
-  <img src="/zizifn/pic7.png" alt="Select Edit Cloudflare Workers template" width="1080px" />
+  <img src="/zizifn/pic11.png" alt="Selecting Actions" width="1080px" />
 </p>
 :::
 
 <br/>
+3. Click the **New repository secret** button and define the variables as in the table below:
 
-5. Under **Token Expiration**, choose a preferred expiration period based on your requirements, then proceed to the summary and creation step.
-
-::: details View Screenshot
-<p align="center">
-  <img src="/zizifn/pic8.png" alt="Token expiration time" width="1080px" />
-</p>
-
-> Note: When your token expires, your deployed Worker will NOT stop working. However, you will no longer be able to deploy updates via GitHub Actions until you generate a new token and update your repository secrets.  
-:::
-
-<br/>
-
-6. Copy the generated API token. **This token is displayed only once**, so store it securely if you plan to use it elsewhere. Your **Account ID** is also displayed at the top of this page; make sure to copy it as well. Once both are saved, click **Confirm** to close the window.
-
-::: details View Screenshot
-<p align="center">
-  <img src="/zizifn/pic9.png" alt="Copy Cloudflare ID and Token" width="1080px" />
-</p>
-:::
-
-<br/>
-
-## Step 3: Configuring GitHub Secrets {#env} 
-
-Now, introduce the retrieved credentials to your forked repository so that GitHub Actions can authenticate with your Cloudflare account.
-
-1. In your forked repository, navigate to the **Settings** tab.
-
-::: details View Screenshot
-<p align="center">
-  <img src="/zizifn/pic10.png" alt="Go to repo settings" width="1080px" />
-</p>
-:::
-
-<br/>
-
-2. In the left sidebar, click on **Secrets and variables**, then select **Actions**.
-
-::: details View Screenshot
-<p align="center">
-  <img src="/zizifn/pic11.png" alt="Select Actions" width="1080px" />
-</p>
-:::
-
-<br/>
-
-3. Click **New repository secret** and define the secrets based on the table below:  
-
-| Secret Name | Status | Default Value | Description |
+| **Secret name** | **Status** | **Default value** | **Description** |
 |---|:---:|---|---|
-| `CLOUDFLARE_API_TOKEN` | ✔️ Required | - | Your Cloudflare API Token with Worker edit permissions. |
-| `CLOUDFLARE_ACCOUNT_ID` | ✔️ Required | - | Your Cloudflare Account ID. |
-| `UUID` | ⚙️ Optional | Auto-generated during workflow execution if left blank | Your custom [UUID][4] (Version 4). |
-| `PROXYIP` | ⚙️ Optional | `di.nscl.ir` | Proxy IP used for routing traffic through Cloudflare-backed services. |
+| `CLOUDFLARE_API_TOKEN` | ✔️ Required | - | Your Cloudflare token with permission to edit Workers (account #1). |
+| `CLOUDFLARE_ACCOUNT_ID` | ✔️ Required | - | Your Cloudflare account ID (account #1). |
+| `UUID` | ⭐ Recommended | On a manual action run, a random UUID is generated. On a push to `main`, the public UUID inside the repo is used | Your own dedicated [ID][4] (version 4). |
+| `PROXYIP` | ⚙️ Optional | `di.nscl.ir` | A ProxyIP for routing traffic to services behind Cloudflare, [our ProxyIP repository][5] |
+| `WORKERNAME` | ⚙️ Optional | The name in `wrangler.toml` (i.e. `0x00`) | The worker name for account 1. Only lowercase English letters, numbers and hyphens. |
+| `ENABLE_GEMINI` | ⚙️ Optional | `false` | If you set it to `true`, the [Placement setting for Gemini](#gemini) is always applied. |
 
 <br/>
 
-::: details View Screenshot
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic12.png" alt="Create secret 1" width="1080px" />
+  <img src="/zizifn/pic12.png" alt="Creating secret 1" width="1080px" />
 </p><br/>
 
 <p align="center">
-  <img src="/zizifn/pic13.png" alt="Create secret 2" width="1080px" />
+  <img src="/zizifn/pic13.png" alt="Creating secret 2" width="1080px" />
 </p><br/>
 
 <p align="center">
-  <img src="/zizifn/pic14.png" alt="Create final secret" width="1080px" />
+  <img src="/zizifn/pic14.png" alt="Creating the final secret" width="1080px" />
 </p>
 :::
 
 <br/>
 
-::: danger Important Note
-Both `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are mandatory; the Worker cannot be deployed without them. The other two parameters (`UUID` and `PROXYIP`) are optional. If omitted, a default Proxy IP is embedded into the code, and GitHub Actions will automatically generate a random [UUID][4] for your Worker. To find the generated UUID, check your Cloudflare dashboard, navigate to the deployed Worker, and inspect its environment variables under the Settings tab.
+:::: danger Important notes
+The first two variables (Cloudflare ID and token) are **required** — without them the worker can't be deployed. The rest are optional, but there's a security point about `UUID`:
 
-::: details View Screenshot
+  - If you leave the UUID field empty on a **manual** action run (Step 5) and you don't have a `UUID` secret either, the action generates a random [UUID][4] itself.
+  - But on every **push to `main`**, if you don't have a `UUID` secret, it uses a default UUID that **everyone can see in the public repo**. Meaning anyone can open your panel and proxy. So definitely put a UUID of your own in the `UUID` secret. The action also shows you a warning in the log that the public UUID was used.
+
+To see the generated UUID, go into the Cloudflare dashboard, open the worker, and in the **Settings** tab look at the **Variables and Secrets** section.
+
+---
+> A direct link into exactly this UUID section (and the other variables) is placed in the Deploy summary that's shown to you after the action run finishes; clicking it takes you straight to the UUID that was assigned to you.
+
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic15.png" alt="View assigned UUID" width="1080px" />
+  <img src="/zizifn/pic15.png" alt="Viewing the assigned ID" width="1080px" />
 </p>
 
-> To find alternative clean Proxy IPs, refer to this [Proxy Repository][5].
+<p align="center">
+  <img src="/zizifn/pic15-2.png" alt="GitHub Action run details" width="1080px" />
+</p>
+:::
+::::
+
+<br/>
+
+## Step 4: Enable GitHub Pages {#pages}
+
+The worker panel is no longer inside the worker code and is read at runtime from this repository's GitHub Pages, so before deploying you need to enable Pages once:
+
+1. In your forked repository go to **Settings** and pick **Pages** from the side menu.
+
+2. In the **Build and deployment** section, choose **Deploy from a branch**.
+
+3. Set the branch to **main** and the folder to **/(root)**, then click **Save**.
+
+4. Wait a minute or two for the panel template to be published at this address:
+
+```text
+https://<your-github-username>.github.io/<repository-name>/
+```
+
+::: warning Don't delete the `.nojekyll` file
+This empty file at the repository root stops the site from being built with Jekyll. Without it, GitHub Pages treats the panel template placeholders (like `{{CONFIG_DREAM}}`) as template variables and empties them out, and the panel breaks.
 :::
 
-<br/>	 
+::: tip If your fork has a different name
+If you forked the repository under a different name or account, change the `PANEL_URL` value at the top of `src/routes.js` to your own Pages address.
+:::
 
-## Step 4: Enabling and Running GitHub Actions {#manual-deploy}
+<br/>
 
-By default, GitHub disables Actions on forked repositories. You must manually enable and trigger the workflow once.
+## Step 5: Enable and run the GitHub Action {#manual-deploy}
+
+By default GitHub stops actions from running on forked repositories. You have to enable them once, then run them.
 
 1. Go to the **Actions** tab at the top of your repository.
 
-2. Click on the green button:
+2. Click the green button
 
-**"I understand my workflows, go ahead and enable them"**  
+**I understand my workflows, go ahead and enable them**
 
-to authorize workflow runs.
+so the actions are allowed to run.
 
-::: details View Screenshot  
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic16.png" alt="Enable Actions" width="1080px" />
+  <img src="/zizifn/pic16.png" alt="Enabling actions" width="1080px" />
 </p>
 :::
 
 <br/>
 
-3. From the left sidebar, click **All workflows**, then select the **Deploy Worker** workflow.
+3. As in the screenshot below, on the left first click **All workflows** (red arrow), then pick the **☁️ Deploy Worker** workflow.
 
-::: details View Screenshot
+::: details View screenshot
 
 <p align="center">
-  <img src="/zizifn/pic17.png" alt="Select Deploy" width="1080px" />
+  <img src="/zizifn/pic17.png" alt="Selecting the workflow" width="1080px" />
 </p>
 :::
 
 <br/>
 
-4. On the right side of the screen, click the **Run workflow** dropdown button.
+4. On the right side of the page a narrow bar appears with a **Run workflow** button. Click it.
 
-5. In the popup form, you can optionally override `Proxy IP`, `UUID`, and `Worker name` for this specific execution. (Leaving them empty will fall back to your repository secrets or default values).
+5. In the popup form that opens, you have the fields below. **All of them are optional** and only apply to this one run. If you leave them empty, the secrets or the system defaults are used.
 
-::: details View Screenshot
+| **Field** | **Description** |
+|-----|-----|
+| **Deploy to Account 1** to **4** | Account selection checkboxes. Every account you tick gets deployed. Only account 1 is ticked by default. Details in [Step 6](#multi-account). |
+| **Worker names** | Worker names in account order, separated by commas (e.g. `alpha,,gamma`). Any empty slot uses the secret or the default name. |
+| **Proxy IP** | A ProxyIP just for this run. Applies to all ticked accounts. |
+| **UUID** | A UUID just for this run. Leave it empty and the secret or a random UUID is used. |
+| **Unlock Google AI Studio & Gemini** | Ticking this moves the worker Placement onto Google Cloud. Details in [Step 7](#gemini). |
+
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic18.png" alt="Run workflow" width="1080px" />
+  <img src="/zizifn/pic18.png" alt="RUN" width="1080px" />
 </p>
 :::
 
 <br/>
 
-6. Finally, click the green **Run workflow** button inside the popup.  
-After 30 to 60 seconds, a green checkmark will appear next to the run, indicating a successful deployment.
+6. Finally, click the green **Run workflow** button inside the form.
+After thirty to sixty seconds, a green tick appears next to Deploy, meaning everything succeeded, and a little further down the same page a summary of this run's details is reported.
 
-::: details View Screenshot
+::: details View screenshot
 <p align="center">
-  <img src="/zizifn/pic19.png" alt="Deploy success" width="1080px" />
+  <img src="/zizifn/pic19.png" alt="Deploy-success" width="1080px" />
 </p>
 :::
 
 <br/>
 
-::: tip One-Time Execution Variables  
-Values entered directly into the **Run workflow** modal are disposable and will not be saved to your repository settings. This is useful for quickly testing different Proxy IPs or changing UUIDs on the fly.  
+7. After the run finishes, go to the run **Summary** page. The worker address, the account name and a direct link to the Cloudflare settings are there. The UUID is shown masked with asterisks for security (since the repo is public)
+
+::: details View screenshot
+<p align="center">
+  <img src="/zizifn/pic23.png" alt="Deployment summary" width="1055px" />
+</p>
 :::
 
 <br/>
 
-> **Behind the Scenes**  
-> When you click **Run workflow**, a GitHub Actions runner initializes, downloads, and configures the Rust `cargo` toolchain and `wasm-pack`, compiling the codebase into WebAssembly. Shortly after compilation, a new Worker named `0x00` is deployed to your Cloudflare account (or using the custom name provided in the workflow input).
-> 
-> If you wish to change the default Worker name permanently, edit the first line of [wrangler.toml][6] in the repository.
-> 
-> ::: details View Screenshot  
+::: tip One-time variables
+The values you enter in the popup form when you **Run workflow** are completely one-time and aren't saved in the repository settings. This is handy for quickly testing different ProxyIPs, or quickly changing the UUID by creating a new worker.
+:::
+
+<br/>
+
+---
+> **How it works**
+> After you click **Run workflow**, GitHub spins up a cloud server, installs Node, bundles the worker code into a single file with esbuild and obfuscates it with javascript-obfuscator (with a random seed, so each run's output differs from the previous one), and deploys only that final output (`dist/worker.js`). A few moments later, a new Worker named `0x00` is created in your Cloudflare account (or whatever name you set in the form or the secret).
+>
+> If you want to permanently change the worker's default name, you can do it from the first line of the [wrangler.toml][6] file in the repository, or through the secrets, which I'll explain further down.
+>
+> ::: tip Note
+> Changing the worker name means a **new** worker is created with a new `workers.dev` address. The old worker with the old address stays in the dashboard and you have to delete it yourself.
+> :::
+>
+> ::: details View screenshot
 > <p align="center">
->   <img src="/zizifn/pic20.png" alt="Worker name" width="1080px" />
+>   <img src="/zizifn/pic20.png" alt="worker name" width="1080px" />
 > </p>
 > :::
-> 
+>
 <br/>
 
-## How to Use
-### Accessing the Management Panel
-After deployment, append your UUID to your Worker domain:
+## Step 6 (optional): Deploy to several Cloudflare accounts at once {#multi-account}
+
+If you have more than one Cloudflare account, with a single action run you can deploy this same worker to **up to 4 accounts**. Each account has a "slot" (1 to 4), and each slot reads its own secrets.
+
+**The secret naming rule:** slot 1 uses the same plain names as before (`CLOUDFLARE_API_TOKEN` and the rest), so if you only have one account nothing changes. Slot 2 onwards use the same names with an `_N` suffix, where `N` is the slot number:
+
+| **Slot** | **Required secrets** | **Optional secrets / variables** |
+|:---:|---|---|
+| 1 | `CLOUDFLARE_API_TOKEN`<br/>`CLOUDFLARE_ACCOUNT_ID` | `UUID`, `PROXYIP`, `WORKERNAME`<br/>Variable: `CLOUDFLARE_ACCOUNT_LABEL` |
+| 2 | `CLOUDFLARE_API_TOKEN_2`<br/>`CLOUDFLARE_ACCOUNT_ID_2` | `UUID_2`, `PROXYIP_2`, `WORKERNAME_2`<br/>Variable: `CLOUDFLARE_ACCOUNT_2_LABEL` |
+| 3 | `CLOUDFLARE_API_TOKEN_3`<br/>`CLOUDFLARE_ACCOUNT_ID_3` | `UUID_3`, `PROXYIP_3`, `WORKERNAME_3`<br/>Variable: `CLOUDFLARE_ACCOUNT_3_LABEL` |
+| 4 | `CLOUDFLARE_API_TOKEN_4`<br/>`CLOUDFLARE_ACCOUNT_ID_4` | `UUID_4`, `PROXYIP_4`, `WORKERNAME_4`<br/>Variable: `CLOUDFLARE_ACCOUNT_4_LABEL` |
+
+### Add a new account {#new-acc}
+
+1. In the repository go to
+
+**Settings** → **Secrets and variables** → **Actions**
+
+2. Create the two secrets `CLOUDFLARE_API_TOKEN_N` and `CLOUDFLARE_ACCOUNT_ID_N` (`N` is the empty slot number, i.e. 2, 3 or 4).
+
+3. *(Optional)* Create a **Variable** (not a Secret) named `CLOUDFLARE_ACCOUNT_N_LABEL` and give it a readable name, e.g. `Personal` or `Client-A`. This name is shown in the deploy step name and on the summary page. To create it, go to the **Variables** tab on the same page. If you don't set it, the default name `Account N` is used.
+
+4. *(Optional)* If this account should have a different `UUID`, `PROXYIP` or worker name, add the `UUID_N`, `PROXYIP_N` and `WORKERNAME_N` secrets too.
+
+5. Next time you run the action manually, tick that account's checkbox.
+
+::: details View screenshot
+
+<p align="center">
+  <img src="/zizifn/pic24.png" alt="Multi-account secrets" width="1080px" />
+</p>
+
+<p align="center">
+  <img src="/zizifn/pic24-2.png" alt="Multi-account secrets2" width="1080px" />
+</p>
+:::
+
+### A custom name for each worker {#names}
+
+In the **Run workflow** form, fill in the **Worker names** field in slot order, separated by commas. For example, if you ticked accounts 1 and 3 and want their names to be `alpha` and `gamma`:
+
+```text
+alpha,,gamma
+```
+
+An empty slot (between two commas) means "for this account, use the secret or the default name". Names must only be lowercase English letters, numbers and hyphens, otherwise the action stops with an `Invalid worker name` error.
+
+### When a value can come from several places, which one wins? {#which}
+
+Always the first one from the top:
+
+| **Setting** | **Priority** |
+|-----|-----|
+| Worker name | Worker names field (in slot order) →<br/>`WORKERNAME` or `WORKERNAME_N` secret →<br/>the name on the first line of `wrangler.toml` |
+| UUID | UUID field in the form →<br/>`UUID_N` secret →<br/>`UUID` secret →<br/>a random UUID (manual run) or the default public UUID (push) |
+| ProxyIP | Proxy IP field in the form →<br/>`PROXYIP_N` secret →<br/>Diana's hard-coded ProxyIP, `di.nscl.ir` |
+
+::: tip A few practical notes
+- A slot that isn't ticked is ignored completely. So you don't need to set anything for empty slots.
+- If you tick a slot but haven't created its required secrets, that slot fails with a clear error but the other accounts deploy without a problem.
+- On a normal push to `main`, only account 1 is deployed.
+- If you fill in the form's UUID field, that same UUID applies to all ticked accounts. If you leave it empty and there's no secret either, each account gets its own separate random UUID.
+:::
+
+<br/>
+
+## Step 7 (optional): Fix Gemini and Google AI Studio not opening {#gemini}
+
+When the worker Placement is on its default setting, the worker runs close to the user, and from some locations the Google AI Studio and Gemini sites don't open through the config connection. If you have this problem, tick this option when running the action:
+
+**Unlock Google AI Studio & Gemini**
+
+Or if you want it always on, set the `ENABLE_GEMINI` secret to `true`.
+
+When it's on, the action itself adds this setting to `wrangler.toml` at deploy time:
+
+```toml
+[placement]
+region = "gcp:us-central1"
+```
+
+Meaning it runs the worker on Google Cloud (the `us-central1` region in the US), and that's why Gemini and AI Studio open without a problem.
+
+::: warning Note
+Because the worker goes and runs in the US instead of the nearest location (Turkey, UAE, Germany), **the ping may go up a bit**. If you don't need Google's services, leave this option off.
+:::
+
+To make sure it was applied, go into the worker in the Cloudflare dashboard and look at the **Placement** section in the settings (**Settings**).
+
+::: details View screenshot
+<p align="center">
+  <img src="/zizifn/pic25.png" alt="Placement setting" width="1080px" />
+</p>
+:::
+
+---
+> If you want to do this setting manually from inside the Cloudflare dashboard, our dear friend Mehdi explained it fully in [this article][Mehdi-Gemini].
+
+<br/>
+
+## How to use it {#how}
+
+### Accessing the management panel {#access}
+After deploying, just add your UUID to the end of your worker address:
 
 `https://Your-workers.dev-URL/<UUID>`
 
 **For example:**
 
-`https://0x00.workers.dev/be0ff9df-1468-41a0-8865-796d1c6800db`  
+`https://0x00.workers.dev/be0ff9df-1468-41a0-8865-796d1c6800db`
 
-> If you did not provide a UUID in the repository secrets or the manual workflow dispatch form, GitHub Actions generated a random [UUID][4] automatically. You can retrieve it by going to your Cloudflare dashboard > Worker > Settings tab under Secrets and Variables.
+> If you haven't set a UUID and open the worker address without one, you'll see a 404 page explaining that a UUID is required, with a button to go to your worker's settings on Cloudflare.
+>
+> **To see the UUID:**
+> → Cloudflare dashboard
+> → Workers & Pages
+> → the worker in question
+> → Settings
+> → Variables and Secrets
+>
+> A direct link into exactly this UUID section (and the other variables) is placed in the Deploy summary that's shown to you after the action run finishes; clicking it takes you straight to the UUID that was assigned to you.
 
-<br/> 
+<br/>
 
-### Retrieving Subscription Links {#sub}
+### Getting the subscription link {#sub}
 
-Your subscription link contains dozens of configurations pre-loaded with clean Cloudflare IPs. You can import them automatically using the buttons inside the panel.
+The subscription link contains dozens of configs: various domains, clean Cloudflare IPs, a NAT64 config, and low-risk ProxyIP configs. These configs are labeled with the country name, host type and protocol, for example:
 
-Alternatively, if you need to copy the subscription link manually for other clients, press and hold (Long Touch) on any of the `Import to ...` buttons. Your browser will prompt for clipboard permission (only once). After allowing access, the specific subscription link for that client will be copied to your clipboard.
+`🇺🇸US-Domain-1-TLS`
 
-::: details View Screenshot
+To get the subscription link automatically, use the `Import to ...` buttons inside the panel.
+
+And if you want the subscription link manually, to use in other clients, just hold your finger on one of the `Import to ...` buttons for a few seconds (long touch). The browser asks your permission to copy the link (only once, forever); clicking `Allow` copies that client's subscription link for you.
+
+::: details View screenshot
 <p align="center">
   <img src="/zizifn/pic21.png" alt="Copy Subscription link" width="1080px" />
 </p>
+:::
 
-### Subscription Link Examples {subex}
+#### Subscription link examples: {#sub-ex}
 
-**For Xray Core clients:**  
-
+**For Xray Core clients:**
 `https://0x00.workers.dev/xray/be0ff9df-1468-41a0-8865-796d1c6800db`
 
-**For Sing-box core clients:**  
+**For Singbox core clients:**
 `https://0x00.workers.dev/sb/be0ff9df-1468-41a0-8865-796d1c6800db`
 
-**For PattNG Client:**  
+**For Clash Meta (mihomo) clients:**
+`https://0x00.workers.dev/clash/be0ff9df-1468-41a0-8865-796d1c6800db`
+
+**For PattNG Client:**
 `https://0x00.workers.dev/xray-enhanced/be0ff9df-1468-41a0-8865-796d1c6800db`
 
+---
+> In all of these links you can set a custom name for the subscription by adding `?name=xxxx`. Persian names are supported too.
+
+<br/>
+
+## Some panel features {#panel}
+
+### Network information {#network}
+At the top of the panel you see two cards: **Proxy Server** (the ProxyIP host's information) and **Your Connection** (your own connection's information, including IP, location, ISP and your IP's risk percentage). The Refresh button fetches the information again. If the risk-score service doesn't answer, `N/A` is shown instead of a misleading number.
+
+::: details View screenshot
+<p align="center">
+  <img src="/zizifn/pic26.png" alt="Network information" width="1080px" />
+</p>
 :::
 
-## Additional Details {#pattng}
+### The Xray Core Clients card {#xray-core}
+The main config and the Import buttons for Exclave, V2rayNG, Clash and Hiddify are here. Two notes:
 
-::: tip Differences Between xray, xray-enhanced, and sb
+- Pressing **Import to V2rayNG** opens a window asking the subscription type: **Normal** or **Enhanced** (made for PattNG).
+  - The Enhanced subscription link can be added inside v2rayNG too, but since it doesn't support the cipher suites parameter, we recommend using this subscription inside the unmatched [PattNG] client.
+- Pressing **Import to Hiddify** brings up a reminder saying that for the configs to work you need to change **Remote DNS** in the Hiddify client's settings from `tcp://8.8.8.8` or `udp://1.1.1.1` to Google's DoH, i.e. `https://8.8.8.8/dns-query`.
 
-#### The `xray` prefix
-Optimized for clients powered by the Xray core, such as:  
-v2rayNG, MahsaNG, Hiddify, Nekoray, v2rayN, Streisand, Napsternet, NPVT, Happ, etc
+### NAT64 fallback {#nat64}
+The worker's connection order goes like this:
 
-<br/>
+`Direct connection → ProxyIP pool → NAT64`
 
-#### The `xray-enhanced` prefix
-Configurations that include Patterniha parameters by default—meaning they are configured with Final Mask, Cipher suites, and Undafe for fingerprinting.
+If the direct connection and all the ProxyIPs fail and return no data, the worker converts the destination address to IPv4, puts it inside a `64:ff9b::/96` address, and connects through Cloudflare's NAT64 gateway. This is the last lifeline, especially when the ProxyIPs are down.
 
-Best suited for Xray-based clients that support these features, such as:  
-PattNG and v2rayNG  
+- It's **on** by default. To turn it off entirely, set the `NAT64` variable to `off`.
+- In the panel, the **NAT64 Fallback** card has a switch that decides whether the config you copy has NAT64 on or off (the `?nat64=on` or `?nat64=off` parameter in the config path).
+- A NAT64 config is also included in the subscriptions.
 
-<br/>
-
-#### The `sb` prefix  
-Optimized for clients powered by the Sing-box core, such as:  
-Nekobox, Exclave, Sing-box, Husi, Karing, etc.
-
-<br/>
-
-#### Clean Cloudflare IPs  
-The IP pool included in configurations is sourced from the [NiREvil/vless][7] repository. The IP list is refreshed automatically every 4 hours.
+::: details View screenshot
+<p align="center">
+  <img src="/zizifn/pic27.png" alt="NAT64 card" width="1080px" />
+</p>
 :::
 
-<br/> 
+### Choosing your own ProxyIP {#proxyips}
+This card in the middle of the panel shows the list of available ProxyIPs by country, with each IP's risk score:
 
-::: tip **Optimized Configurations**  
-Recently, [Patterniha][8] proposed adding two parameters to configurations built on Cloudflare Workers to combat severe internet disruptions, constant connection drops in Iran, and poor upload speeds:
+1. Pick a country (Turkey, say).
 
-- Final Mask   
+2. Tick one or more IPs.
+
+3. Copy that IP's **Xray** or **Singbox** config, or with the **Copy Xray** and **Copy Singbox** buttons above the list, copy all the ticked IPs at once.
+
+Every config you copy from here has a `proxyip` parameter in its path that sets that IP as the fallback route for **that config only**. So with one click you have the ProxyIP of whatever country you want.
+
+**Risk badge colors:** green means low risk, yellow medium, red high. The **Refresh** button fetches the list from the server again and bypasses the cache. (Better not to hammer it every minute for no reason, so our API doesn't get screwed 😉)
+
+::: details View screenshot
+<p align="center">
+  <img src="/zizifn/pic28.png" alt="ProxyIPs card" width="1080px" />
+</p>
+:::
+
+::: tip About the cache
+The ProxyIP search result is cached for 6 hours. On `*.workers.dev` addresses Cloudflare's cache doesn't work, so there the list is fetched fresh every time and it may take a little while, five seconds say. Custom domains don't have this problem.
+:::
+
+### Fragment builder {#fragment}
+For the [PattNG][PattNG] client, this section builds you, live, a config containing the `fm` (Final Mask) and `cs` (cipher suites) parameters with fingerprint: `unsafe`:
+
+- Three presets: **Default**, **Aggressive** and **Custom**.
+- You can add, remove and reorder fragments, and manually change each one's `packets`, `lengths`, `delays` and `maxSplit` values.
+- By choosing a **Fingerprint** and pressing the copy button, the final config is ready to use in PattNG.
+- The **Visual** and **JSON** buttons switch the preview view, and **Reset to Default** puts everything back to how it started.
+
+::: details View screenshot
+<p align="center">
+  <img src="/zizifn/pic29.png" alt="Fragment Builder" width="1080px" />
+</p>
+
+<p align="center">
+  <img src="/zizifn/pic29-2.png" alt="Fragment Nodes" width="1016px" />
+</p>
+:::
+
+### Your own clean IPs {#define-ips}
+At the bottom of the panel there's a **Define Custom Clean IPs** link. Enter your own clean IPs or domains (each on its own line, with an optional port like `188.114.97.6:8443`) and press **Save & Generate**. The panel builds an Xray config and a Singbox config for each one. This list is only stored in your own browser and isn't sent anywhere.
+
+::: details View screenshot
+<p align="center">
+<img src="/zizifn/pic30.png" alt="Custom Clean IPs" width="1080px" />
+</p>
+<p align="center">
+<img src="/zizifn/pic30-2.png" alt="Custom IP Nodes" width="1011px" />
+</p>
+:::
+
+<br/>
+
+## More explanations {#pattng}
+
+<br/>
+
+::: tip The difference between xray, xray-enhanced, sb and clash
+
+#### The xray path {#xray}
+For clients that use the Xray core, like:
+
+v2rayNG, v2rayN MahsaNG, PattNG Hiddify, v2box, Nekoray, Streisand, Napsternet, NPVT, Happ, and etc.
+
+<br/>
+
+#### The xray-enhanced path {#enhanced}
+A set of configs that come with the Patterniha parameters by default, i.e. Final Mask and Cipher suites and the unsafe value for the fingerprint. Besides the TLS configs, the TCP (no TLS) versions are in there too. For clients that use the Xray core and handle these parameters, like:
+
+PattNG, v2rayNG
+
+<br/>
+
+#### The sb path {#sb}
+For clients that use the SingBox core, like:
+
+Nekobox, Exclave, Singbox, Husi, Karing, and etc.
+
+<br/>
+
+#### The clash path {#clash}
+A complete Clash Meta (mihomo) config built directly by the worker itself, with no need for an external service (subconverter). Both config groups (the select group and the AUTO url-test group) use the `include-all: true` parameter, meaning all the generated proxies automatically join both groups and there's no need to list proxy names by hand.
+
+<br/>
+
+#### Clean Cloudflare IPs {#cleanip}
+The IPs inside the configs come from the [NiREvil/vless][7] clean-IP repository; the IP update cycle is every 4 hours.
+:::
+
+<br/>
+
+:::: tip Optimized configs
+Recently [Patterniha][8], to fix the disruptions and constant disconnects (because of the shitty state of Iran's internet) and also to fix the low upload speed in configs generated with a Cloudflare Worker, suggested adding two parameters to the configs:
+
+- Final Mask
 - Cipher suites
 
-To maximize performance, they released a fork of v2rayNG named PattNG on GitHub. Alongside normal configurations for v2rayNG, an **Enhanced** subscription is provided so that configurations are pre-tuned with these parameters. First, download and install [PattNG] from Patterniha's GitHub releases, then open your panel, click **Import to v2rayNG**, and select **Enhanced**.  
-[PattNG GitHub Repository][PattNG]
+To make the configs perform as well as possible, they also published a fork of v2rayNG called PattNG on their GitHub. That's why, next to the normal v2rayNG configs, we have another subscription called Enhanced, which imports the configs into your client ready-made with these new parameters included.
+
+To use it, first download and install the PattNG client from the Patterniha GitHub repository, then from inside the panel click **Import to v2rayNG** and choose **Enhanced**.
+[PattNG GitHub link][PattNG]
 
 <br/>
 <p align="center">
   <img src="/zizifn/pic22.png" alt="PattNG" width="1920px" />
 </p><br/>
+::::
 
-::: tip Resolving Google Service & Gemini Issues 
-Our dear friend Mehdi has published a comprehensive guide addressing regional blocking and connection errors with Google AI Studio and Gemini.  
-[Click here to view the article.][9]  
-:::
+<br/>
 
-> **● Deployment Engine**
+## Troubleshooting {#troubleshooting}
+
+| **Problem** | **Cause and fix** |
+|-----|-----|
+| Error `No Cloudflare account selected` | No account checkbox is ticked. Tick at least one and run it again. |
+| Error `Account #N is selected but its ... secrets aren't set` | You ticked slot N but haven't created the `CLOUDFLARE_API_TOKEN_N` and `CLOUDFLARE_ACCOUNT_ID_N` secrets. |
+| Error `Invalid worker name` | The worker name must only be lowercase English letters, numbers and hyphens. |
+| Deploy fails with an authentication or token error | The token must have **Edit Workers** access. If it has expired, make a new token and replace the secret. |
+| I saw a public UUID warning in the action log | You haven't set the `UUID` secret. Make a dedicated UUID and put it in the secrets. |
+| The panel shows a 404 "No UUID found" page | Open the address in the form `https://worker-address/<UUID>`. |
+| Error **1101** | First of all, make sure you only got the deploy from the **Deploy Worker** action and didn't paste the raw source manually into the Cloudflare dashboard; the action's output is the obfuscated build, and manually deploying the raw code has been coming back with this exact error for a while. If an old worker keeps throwing 1101, delete it completely from the Cloudflare dashboard and deploy again from the action. Make sure GitHub Pages is enabled too ([Step 4](#pages)), because without it the panel can't be fetched. If it still persists, go into the worker in the Cloudflare dashboard and open the **Logs** section (or run `wrangler tail`) and send the error message to the folks in the [0x00] Telegram group so they can root-cause it. |
+| Error **1102** | The worker went over its CPU or memory limit. Look at the resource usage section in the logs. |
+| The panel throws a `Panel fetch failed` error or loads incomplete | GitHub Pages isn't enabled, or the panel template isn't being served properly. Check [Step 4](#pages): the `main` branch and root folder should be selected, the `.nojekyll` file should be in place, and if you forked under a different name, `PANEL_URL` in `src/routes.js` should match your Pages address. |
+| The risk score shows `N/A` | The risk-score service didn't answer. The rest of the panel works and it retries after a few minutes; if you see it's been hours or days and it still shows N/A, please let the folks in the [0x00] Telegram group know so they can fix the API. |
+| Gemini or Google AI Studio doesn't open | Tick the **Unlock Google AI Studio & Gemini** option and deploy again. [Step 7](#gemini) |
+| The ProxyIPs list is empty or slow to arrive | Press the Refresh button. On `workers.dev` addresses the cache doesn't work and the list is fetched fresh every time. |
+
+<br/>
+
+> <h3><p><b>Deployment Engine</b></p></h3>
 >
-> - GitHub Actions runner (Ubuntu-24.04 VM)  
-> - Cloudflare Wrangler Action v4  
-> - Rust wasm-pack v0.13.1  
-> 
-> <br/> 
-> 
-> - **Many thanks to [NiREvil] and [zizifn]**   
+> ▶ GitHub Actions runner (Ubuntu-26.04 VM)
+> ▶ Cloudflare Wrangler Action v4
+> ▶ Node.js + esbuild + javascript-obfuscator
 >
-> <br/>	
+> <br/>
+>
+> <h3><p><b>🪶 Credits</b></p></h3>
+>
+> [<img src="https://img.shields.io/badge/Original_Creator-zizifn-800000" />][zizifn]
+> [<img src="https://img.shields.io/badge/Fork_%26_Optimization-NiREvil-800000" />][NiREvil]
+> [<img src="https://img.shields.io/badge/Development_%26_Maintenance-Diana--Cl-800000" />][Diana]
+> [<img src="https://img.shields.io/badge/IP_Risk_API_%26_Contributions-Mehdi_Hexing-800000" />][Mehdi]
+>
+> <br/>
 
-::: danger Security Warning  
-::: details Click to expand  
+<br/>
 
-**Never provide sensitive Cloudflare tokens inside manual workflow input text fields!** 
+:::: danger Security warning
+::: details Click to view the explanation
 
-Values passed to manual run forms are stored in GitHub Actions workflow execution logs and become publicly visible if your repository is public. Sensitive Cloudflare credentials must always be stored via **Step 3** (Repository Secrets) so GitHub can encrypt them securely.  
+**Never enter sensitive Cloudflare tokens into the manual text input fields!**
+
+The values you enter in the manual form are stored in the GitHub log history (the worker name, the ProxyIP, and the last four characters of the UUID), and if your repository is public, they're visible to everyone. Sensitive Cloudflare secrets must be registered through the path described in **Step 3** (the Repository Secrets section), so GitHub encrypts them and keeps them invisible.
 :::
+::::
 
 [1]: https://github.com/NiREvil/zizifn
 [2]: https://dash.cloudflare.com/login
@@ -403,7 +751,11 @@ Values passed to manual run forms are stored in GitHub Actions workflow executio
 [6]: https://github.com/NiREvil/zizifn/blob/c3a3367c543f3f0f88492597e7b8fea8f6b00fa3/wrangler.toml#L1
 [7]: https://github.com/NiREvil/vless/blob/main/Cloudflare-IPs.json
 [8]: https://t.me/patt_channel_x/93
-[9]: https://mehdi-hexing.github.io/mehdi-hexing/topics/WorkerPlacementGemini
-[zizifn]: https://github.com/zizifn/edgetunnel 
+[9]: https://dash.cloudflare.com/?to=/:account/api-tokens/create
+[0x00]: https://telegram.me/NiREvil_GP
+[zizifn]: https://github.com/zizifn/edgetunnel
+[Diana]: https://github.com/Diana-Cl
 [NiREvil]: https://github.com/NiREvil
+[Mehdi]: https://github.com/mehdi-hexing
+[Mehdi-Gemini]: https://mehdi-hexing.github.io/mehdi-hexing/topics/WorkerPlacementGemini
 [PattNG]: https://github.com/patterniha/v2rayNG/releases

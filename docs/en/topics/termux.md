@@ -4,6 +4,7 @@ outline: deep
 lang: "en-US"
 dir: "ltr"
 title: "Termux"
+sidebar: "Termux"
 description: "Complete Termux Guide - Basic and Advanced Commands"
 date: 2023-06-26
 editLink: true

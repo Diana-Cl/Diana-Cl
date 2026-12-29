@@ -4,6 +4,7 @@ outline: deep
 lang: fa-IR
 dir: rtl
 title: تفاوت نسخه‌های arm64-v8a و armeabi-v7a و X86 در اندروید
+sidebar: "تفاوت معماری پردازنده‌ها"
 description: راهنمای کامل انتخاب نسخه صحیح اپلیکیشن اندروید متناسب با معماری CPU گوشی (arm64-v8a، armeabi-v7a، x86 و x86_64) همراه با روش‌های تشخیص
 date: 2025-06-01
 editLink: true

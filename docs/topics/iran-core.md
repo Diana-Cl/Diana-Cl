@@ -4,6 +4,7 @@ outline: deep
 lang: fa-IR
 dir: rtl
 title: "قطعی برق و افت اینترنت – راه‌حل DNS"
+sidebar: "اینترنت زمان قطعی برق"
 description: "چرا موقع قطعی برق اینترنت ضعیف میشه و چطور میشه با DNS اوضاع رو بهتر کرد"
 date: 2025-10-12
 editLink: true
@@ -107,13 +108,7 @@ https://dns.malw.link/dns-query
 ```ruby
 https://sky.rethinkdns.com/1:sBrAAAIAwgQAAdA-AgA=
 ```
-<br/> 
 
-3. و یا DoH گروه **[Xstack][XS]:**  
-
-```rust
-https://rustdns.devefun.org/dns-query
-```
 <br/> 
 
 لیست سایت‌ها و سرویس‌هایی که `dns.malw.lin` می‌تونه تحریمشون رو دور بزنه خیلی زیاده و واقعا هم چیزای جذابی تو لیستش هست بجز اینستاکرام و توئیتر و ... <br/>
@@ -212,7 +207,7 @@ https://info.dns.malw.link/dns.malw.link.mobileconfig
 
 <Ltr>
 
-:::tabs
+::: tabs
 
 == GitHub
 
@@ -290,13 +285,6 @@ https://sky.rethinkdns.com/1:sBrAAAIAwgQAAdA-AgA=
 
 <br/>
 
-یا حتی DNS کروه Xstack:
-
-```rust
-https://rustdns.devefun.org/dns-query
-```
-<br/>
-
 6. گزینه **Accept** رو بزنید و برگردید به صفحه اصلی
 7. تو صفحه‌ی اصلی بزنید روی دکمه فعال‌سازی تا شروع به کار بکنه، اگه بار اول باشه ازتون یه درخواستی می‌کنه بزنید روی OK تا موافقت بشه.
 
@@ -314,11 +302,17 @@ https://rustdns.devefun.org/dns-query
 
 ● https://sky.rethinkdns.com/1:sBrAAAIAwgQAAdA-AgA=
 
+● https://ada.openbld.net/dns-query
+
 ● https://dns.malw.link/dns-query
 
 ● https://unfiltered.adguard-dns.com/dns-query
 
 ● https://family.adguard-dns.com/dns-query
+
+● https://dnspub.restena.lu/dns-query
+
+● https://unfiltered.joindns4.eu/dns-query
 
 ● https://per.adfilter.net/dns-query
 
@@ -328,11 +322,8 @@ https://rustdns.devefun.org/dns-query
 
 ● https://adfreedns.top/dns-query
 
-● https://rustdns.devefun.org/dns-query
-
 ● https://resolver1.absolight.net/dns-query
 
-● https://resolver2.absolight.net/dns-query
 
 </Ltr>
 

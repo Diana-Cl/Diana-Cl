@@ -2,6 +2,7 @@
 layout: doc
 outline: deep
 title: 'Ai agents'
+sidebar: "AI Tools"
 description: 'Ai coding tools'
 date: 2025-10-2
 editLink: true

@@ -4,6 +4,7 @@ outline: deep
 lang: 'fa-IR'
 dir: 'rtl'
 title: 'نکوباکس اندروید'
+sidebar: "نکوباکس اندروید"
 description: 'نکاتی که قبل از استفاده از نکوباکس باید بدونیم'
 date: 2026-6-9
 editLink: true

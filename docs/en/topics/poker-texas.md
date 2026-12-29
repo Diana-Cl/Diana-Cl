@@ -4,6 +4,7 @@ outline: deep
 lang: 'fa-IR'
 dir: 'rtl'
 title: 'Poker'
+sidebar: "Poker – Texas Holdem"
 description: 'Poker – Texas Holdem Guides'
 date: 2025-07-17
 editLink: true

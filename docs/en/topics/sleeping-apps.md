@@ -4,6 +4,7 @@ outline: deep
 lang: fa-IR
 dir: rtl
 title: "خواب عمیق اپلیکیشن‌ها"
+sidebar: "Sleeping Apps"
 description: "نحوه قرار دادن اپلیکیشن‌های سامسونگ در خواب عمیق برای جلوگیری از تخلیه سریع باتری"
 date: 2025-08-10
 editelink: true
