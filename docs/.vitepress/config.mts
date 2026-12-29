@@ -5,6 +5,7 @@ import { defineConfig } from 'vitepress'
 import footnote from 'markdown-it-footnote'
 import mathjax3 from 'markdown-it-mathjax3'
 import attrs from 'markdown-it-attrs'
+import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 
 // The site is served from a project page, so everything lives under this
 // prefix. fonts.css hard-codes it too (CSS can't read this value).
@@ -76,6 +77,10 @@ export default defineConfig({
       md.use(footnote)
       md.use(mathjax3)
       md.use(attrs)
+      // :::tabs blocks in the notes (iran-core, turbotel). The client
+      // half is enhanceAppWithTabs in theme/index.ts; without this
+      // markdown half the blocks render as literal text.
+      md.use(tabsMarkdownPlugin)
     },
     // Line numbers on every block made long commands harder to copy on a
     // phone, which is where most of these notes get read.

@@ -246,3 +246,8 @@
     padding: 18px 14px 12px;
   }
 }
+
+/* Tabs (iran-core, turbotel) keep the same corner radius as the boxes. */
+.vp-doc .plugin-tabs {
+  border-radius: 10px;
+}
