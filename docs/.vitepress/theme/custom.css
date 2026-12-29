@@ -84,9 +84,9 @@
 }
 .vp-doc thead th {
   background: linear-gradient(
-    135deg,
-    rgba(195, 144, 38, 0.32),
-    rgba(150, 102, 0, 0.18)
+    180deg,
+    rgba(195, 144, 38, 0.34),
+    rgba(150, 102, 0, 0.2)
   );
   color: var(--vp-c-text-1);
   font-weight: 800;
@@ -96,9 +96,9 @@
 }
 .dark .vp-doc thead th {
   background: linear-gradient(
-    135deg,
-    rgba(217, 164, 65, 0.28),
-    rgba(150, 102, 0, 0.14)
+    180deg,
+    rgba(217, 164, 65, 0.3),
+    rgba(150, 102, 0, 0.16)
   );
 }
 .vp-doc thead th:first-child {
@@ -219,7 +219,7 @@
 .vp-doc .custom-block.details summary::-webkit-details-marker {
   display: none;
 }
-.vp-doc .custom-block.details summary::after {
+.vp-doc .custom-block.details summary::before {
   content: '';
   flex: none;
   width: 18px;
@@ -233,11 +233,11 @@
   transform: rotate(-90deg);
   transition: transform 0.2s ease;
 }
-:root:where(:lang(fa)) .vp-doc .custom-block.details summary::after {
+:root:where(:lang(fa)) .vp-doc .custom-block.details summary::before {
   transform: rotate(90deg);
 }
-.vp-doc .custom-block.details[open] summary::after,
-:root:where(:lang(fa)) .vp-doc .custom-block.details[open] summary::after {
+.vp-doc .custom-block.details[open] summary::before,
+:root:where(:lang(fa)) .vp-doc .custom-block.details[open] summary::before {
   transform: rotate(0deg);
 }
 
