@@ -1,18 +1,18 @@
 {
   "author": "Diana",
   "dependencies": {
-    "viewerjs": "^1.11.6"
+    "viewerjs": "^1.15.2"
   },
   "description": "یادداشت‌های شخصی دیانا — Diana's personal notes",
   "devDependencies": {
     "gh-pages": "^6.3.0",
     "markdown-it-attrs": "^4.1.6",
-    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-footnote": "^4.2.0",
     "markdown-it-mathjax3": "^4.3.2",
     "vitepress": "^1.6.3",
     "vitepress-plugin-image-viewer": "^1.1.6",
-    "vitepress-plugin-tabs": "^0.7.1",
-    "vue": "^3.5.45"
+    "vitepress-plugin-tabs": "^0.9.1",
+    "vue": "^3.5.48"
   },
   "engines": {
     "node": ">=20"
