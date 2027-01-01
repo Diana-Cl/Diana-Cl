@@ -32,7 +32,9 @@ head:
 </p><br/>
 
 The **zizifn** project is a secure proxy config based on the VLESS-WS-TLS/TCP protocol, written entirely in JavaScript (the old Rust/WASM module is retired and removed, and protocol header parsing is now done in plain JavaScript). Its panel is served separately from the worker, on GitHub Pages, and at deploy time the worker code is first bundled and obfuscated, then run on a Cloudflare Worker with the Wrangler tool. To get this project running on your own account, follow the steps below one by one.
----
+
+<br/>
+
 > Note: without a GitHub account and a Cloudflare account you can't use this project. There's no copy-pasting a piece of code into the Cloudflare Worker editor.
 
 ## What's new in the latest version {#changes}
@@ -373,7 +375,7 @@ The values you enter in the popup form when you **Run workflow** are completely 
 
 ---
 > **How it works**
-> After you click **Run workflow**, GitHub spins up a cloud server, installs Node, bundles the worker code into a single file with esbuild and obfuscates it with javascript-obfuscator (with a random seed, so each run's output differs from the previous one), and deploys only that final output (`dist/worker.js`). A few moments later, a new Worker named `0x00` is created in your Cloudflare account (or whatever name you set in the form or the secret).
+> After you click **Run workflow**, GitHub spins up a cloud server, installs Node, bundles the worker code into a single file with esbuild and obfuscates it with javascript-obfuscator (with a random seed, so each run's output differs from the previous one), and deploys only that final output (`dist/worker.js`). A few moments later, a new Worker named `moonlight` is created in your Cloudflare account (or whatever name you set in the form or the secret).
 >
 > If you want to permanently change the worker's default name, you can do it from the first line of the [wrangler.toml][6] file in the repository, or through the secrets, which I'll explain further down.
 >
@@ -618,11 +620,7 @@ For the [PattNG][PattNG] client, this section builds you, live, a config contain
 ::: details View screenshot
 <p align="center">
   <img src="/zizifn/pic29.png" alt="Fragment Builder" width="1080px" />
-</p>
-
-<p align="center">
-  <img src="/zizifn/pic29-2.png" alt="Fragment Nodes" width="1016px" />
-</p>
+</p>  
 :::
 
 ### Your own clean IPs {#define-ips}
@@ -633,7 +631,7 @@ At the bottom of the panel there's a **Define Custom Clean IPs** link. Enter you
 <img src="/zizifn/pic30.png" alt="Custom Clean IPs" width="1080px" />
 </p>
 <p align="center">
-<img src="/zizifn/pic30-2.png" alt="Custom IP Nodes" width="1011px" />
+<img src="/zizifn/pic30-2.png" alt="Custom IP Nodes" width="1080px" />
 </p>
 :::
 
@@ -690,7 +688,7 @@ To use it, first download and install the PattNG client from the Patterniha GitH
 
 <br/>
 <p align="center">
-  <img src="/zizifn/pic22.png" alt="PattNG" width="1920px" />
+  <img src="/zizifn/pic31.png" alt="PattNG" width="1920px" />
 </p><br/>
 ::::
 
@@ -719,7 +717,7 @@ To use it, first download and install the PattNG client from the Patterniha GitH
 >
 > ▶ GitHub Actions runner (Ubuntu-26.04 VM)
 > ▶ Cloudflare Wrangler Action v4
-> ▶ Node.js + esbuild + javascript-obfuscator
+> ▶ Node.js (v24) + esbuild + javascript-obfuscator
 >
 > <br/>
 >
@@ -748,7 +746,7 @@ The values you enter in the manual form are stored in the GitHub log history (th
 [3]: https://dash.cloudflare.com/sign-up
 [4]: https://www.uuidgenerator.net
 [5]: https://github.com/NiREvil/vless/blob/main/sub/ProxyIP.md
-[6]: https://github.com/NiREvil/zizifn/blob/c3a3367c543f3f0f88492597e7b8fea8f6b00fa3/wrangler.toml#L1
+[6]: https://github.com/NiREvil/zizifn/blob/7c71773c0663e0b492846f77b154d6e8a8e37613/wrangler.toml#L1
 [7]: https://github.com/NiREvil/vless/blob/main/Cloudflare-IPs.json
 [8]: https://t.me/patt_channel_x/93
 [9]: https://dash.cloudflare.com/?to=/:account/api-tokens/create
