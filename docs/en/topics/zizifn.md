@@ -5,18 +5,18 @@ lang: "en-US"
 dir: ltr
 title: "ZiZifn Worker Setup Guide"
 sidebar: "Serverless runtime"
-description: "Step-by-step guide to forking the project, getting your Cloudflare details, auto-deploying the worker to one or more accounts with GitHub Actions, and generating VLESS proxy configs"
-date: 2026-12-06
+description: "Step-by-step guide to deploying the project five ways: one-click button, copy-paste, GitHub Actions and Cloudflare Pages, and generating VLESS proxy configs"
+date: 2027-1-1
 category: "Tools & Servers"
 icon: "⚙️"
 editLink: true
 head:
   - - meta
     - name: description
-      content: Complete guide to deploying a VLESS proxy on a Cloudflare Worker with GitHub Actions, with an external panel on GitHub Pages, an obfuscated build, multi-account support, NAT64 and ProxyIP selection
+      content: Complete guide to deploying a VLESS proxy on Cloudflare Workers and Pages with the one-click button, copy-paste, GitHub Actions and direct upload, with an external panel, an obfuscated build, multi-account support, NAT64 and ProxyIP selection
   - - meta
     - name: keywords
-      content: Serverless Runtime, cloudflare worker, vless proxy, github actions, javascript obfuscator, github pages, zizifn, wrangler deploy, nat64, proxyip, multi account
+      content: Serverless Runtime, cloudflare worker, cloudflare pages, vless proxy, github actions, deploy button, copy paste, javascript obfuscator, github pages, zizifn, wrangler deploy, nat64, proxyip, multi account
 ---
 
 # Complete Setup & Deployment Guide {#intro}
@@ -35,10 +35,11 @@ The **zizifn** project is a secure proxy config based on the VLESS-WS-TLS/TCP pr
 
 <br/>
 
-> Note: without a GitHub account and a Cloudflare account you can't use this project. There's no copy-pasting a piece of code into the Cloudflare Worker editor.
+> Note: all you need is a Cloudflare account. With the copy-paste and Pages direct-upload methods you don't even need a GitHub account; see the methods below.
 
 ## What's new in the latest version {#changes}
 
+- **Five deployment methods**: the one-click Cloudflare button, copy-paste from the release, GitHub Actions, and Cloudflare Pages via direct upload or Git integration ([Deployment methods](#deploy-methods))
 - **External panel on GitHub Pages**: the panel is no longer inside the worker bundle; at runtime the worker fetches the panel template from GitHub Pages (needs one activation step during setup, see [Step 4](#pages))
 - **Obfuscated build**: at deploy time the worker code is bundled with esbuild and obfuscated with javascript-obfuscator, with a random seed on every build; only the final output gets deployed, not the raw source
 - **Rust/WASM retired**: the Rust module is gone and the whole project is plain JavaScript; the deploy action now runs on Node only
@@ -51,7 +52,7 @@ The **zizifn** project is a secure proxy config based on the VLESS-WS-TLS/TCP pr
 - A dedicated **Clash Meta** subscription and fragment config building (PattNG) inside the panel.
 
 ::: tip About Cloudflare errors 1101 and 1102
-Error **1101** on paper means the worker code threw an exception at runtime, and **1102** means the worker went over its resource limits (CPU or memory). But practical experience with this project has shown that for this family of workers, uploading the raw source has for a while now come back with 1101 even before the code runs, and no log gets recorded either; that's why this project only deploys through the action, with the obfuscated build and the external panel. If you run into one of them, see the [troubleshooting](#troubleshooting) section.
+Error **1101** on paper means the worker code threw an exception at runtime, and **1102** means the worker went over its resource limits (CPU or memory). But practical experience with this project has shown that for this family of workers, uploading the raw source has for a while now come back with 1101 even before the code runs, and no log gets recorded either; that's why every deployment method of this project uses the ready obfuscated build, never the raw source. If you run into one of them, see the [troubleshooting](#troubleshooting) section.
 :::
 
 <br/>
@@ -59,6 +60,10 @@ Error **1101** on paper means the worker code threw an exception at runtime, and
 ## 📚 Table of contents
 - [Introducing the project](#intro)
 - [Recent changes](#changes)
+- [Deployment methods](#deploy-methods)
+  - [One-click button](#one-click)
+  - [Copy-paste from the release](#copy-paste)
+  - [Cloudflare Pages](#cloudflare-pages)
 - [Step 1: Fork the repository](#fork)
 - [Step 2: Get an API token from Cloudflare](#token-time)
   - [Create a token with Worker edit access](#api-token)
@@ -83,6 +88,78 @@ Error **1101** on paper means the worker code threw an exception at runtime, and
   - [Your own clean IPs](#define-ips)
     - [More explanations](#pattng)
 - [Troubleshooting](#troubleshooting)
+
+<br/>
+
+## Deployment methods {#deploy-methods}
+
+There are now five ways to get the project running. Whichever you pick, you end up with the same panel and the same configs; only the path differs:
+
+| Method | Needs a GitHub account? | Needs a token & secrets? | Good for |
+|-----|-----|-----|-----|
+| [One-click button](#one-click) | Yes | No | Beginners; the easiest path |
+| [Copy-paste from the release](#copy-paste) | No | No | Anyone with only a Cloudflare account |
+| GitHub Actions (the steps below) | Yes | Yes | Multi-account deploys and the Gemini option live here |
+| [Pages direct upload](#cloudflare-pages) | No | No | You want a `pages.dev` address |
+| [Pages Git integration](#cloudflare-pages) | Yes | No | Auto-updates on every push, on Pages |
+
+::: warning Always set your own UUID
+Every method has a variable named `UUID` — it's your panel address and access key. If you don't set it, a public default UUID is used and anyone can open your panel. Generate a [Version 4 UUID][4] and use that.
+:::
+
+### One-click button {#one-click}
+
+The easiest way. The orange **Deploy to Cloudflare** button sits in the [repository README][1]:
+
+1. Click the button and sign in to Cloudflare and GitHub when asked. Cloudflare clones the repository into your GitHub account for you.
+
+2. On the setup page, pick a Worker name and enter your own UUID in the `UUID` field.
+
+3. Click **Deploy**. The obfuscated build is created and deployed automatically, and from then on every push to your cloned repository redeploys on its own.
+
+4. Open your panel: `https://<your-worker>.<your-subdomain>.workers.dev/<UUID>`
+
+### Copy-paste from the release {#copy-paste}
+
+No fork, no Actions, no secrets. A ready-to-deploy build is published on the rolling [worker-build](https://github.com/NiREvil/zizifn/releases/tag/worker-build) release and rebuilt twice a day with a fresh seed:
+
+1. Download `worker.js` from the release.
+
+2. In the Cloudflare dashboard go to **Workers & Pages → Create → Worker**, pick a name and deploy the starter Worker.
+
+3. Click **Edit code**, delete everything in the editor, paste the whole `worker.js` file and click **Deploy**.
+
+4. In the Worker's **Settings → Variables and Secrets**, add a variable named `UUID` with your own UUID. `PROXYIP` and `WORKERNAME` are optional extras.
+
+5. Open your panel: `https://<your-worker>.<your-subdomain>.workers.dev/<UUID>`
+
+To update later, just download the fresh file and paste it again; your variables stay untouched. Only paste the release build, never the raw repository sources — the raw source can come back with error 1101.
+
+### Cloudflare Pages {#cloudflare-pages}
+
+The same Worker also runs on Pages, at `https://<your-project>.pages.dev/<UUID>`. Two ways in:
+
+**Direct upload (no GitHub):**
+
+1. Download `zizifn-pages.zip` from the same [worker-build](https://github.com/NiREvil/zizifn/releases/tag/worker-build) release; it contains the ready-to-deploy `_worker.js`.
+
+2. In the Cloudflare dashboard go to **Workers & Pages → Create → Pages → Upload assets**, pick a project name and upload the zip file as-is — do not extract it.
+
+3. In the project's **Settings → Variables and Secrets**, add the `UUID` variable (Production), then redeploy from the **Deployments** tab so the variable takes effect.
+
+**Git integration (auto-updates):**
+
+1. Fork the repository ([Step 1](#fork)).
+
+2. In the Cloudflare dashboard go to **Workers & Pages → Create → Pages → Connect to Git** and select your fork.
+
+3. Set the build command to `npm install && npm run build:pages` and the build output directory to `dist-pages`. Only that directory; pointing the output at the repository root would publish the sources as public files.
+
+4. Add the `UUID` variable under Environment variables and click **Save and Deploy**. Every push now redeploys automatically.
+
+<br/>
+
+The steps below walk through the **GitHub Actions** method — the one with simultaneous multi-account deploys and the Gemini unlock option.
 
 <br/>
 
@@ -704,7 +781,8 @@ To use it, first download and install the PattNG client from the Patterniha GitH
 | Deploy fails with an authentication or token error | The token must have **Edit Workers** access. If it has expired, make a new token and replace the secret. |
 | I saw a public UUID warning in the action log | You haven't set the `UUID` secret. Make a dedicated UUID and put it in the secrets. |
 | The panel shows a 404 "No UUID found" page | Open the address in the form `https://worker-address/<UUID>`. |
-| Error **1101** | First of all, make sure you only got the deploy from the **Deploy Worker** action and didn't paste the raw source manually into the Cloudflare dashboard; the action's output is the obfuscated build, and manually deploying the raw code has been coming back with this exact error for a while. If an old worker keeps throwing 1101, delete it completely from the Cloudflare dashboard and deploy again from the action. Make sure GitHub Pages is enabled too ([Step 4](#pages)), because without it the panel can't be fetched. If it still persists, go into the worker in the Cloudflare dashboard and open the **Logs** section (or run `wrangler tail`) and send the error message to the folks in the [0x00] Telegram group so they can root-cause it. |
+| Error **1101** | First of all, make sure you deployed the ready obfuscated build, not the raw repository source; manually pasting the raw code has been coming back with this exact error for a while. If an old worker keeps throwing 1101, delete it completely from the Cloudflare dashboard and rebuild it with one of the [deployment methods](#deploy-methods). Make sure GitHub Pages is enabled too ([Step 4](#pages)), because without it the panel can't be fetched. If it still persists, go into the worker in the Cloudflare dashboard and open the **Logs** section (or run `wrangler tail`) and send the error message to the folks in the [0x00] Telegram group so they can root-cause it. |
+| The panel loads but every config shows `-1 ms` and `EOF` | A compatibility-date issue: from 2026-03-17 on, binary WebSocket frames are delivered as `Blob`. Current builds fix this in code, so update to the latest version. On an older build, set the project compatibility date under **Settings → Runtime** to `2025-09-01` and redeploy. |
 | Error **1102** | The worker went over its CPU or memory limit. Look at the resource usage section in the logs. |
 | The panel throws a `Panel fetch failed` error or loads incomplete | GitHub Pages isn't enabled, or the panel template isn't being served properly. Check [Step 4](#pages): the `main` branch and root folder should be selected, the `.nojekyll` file should be in place, and if you forked under a different name, `PANEL_URL` in `src/routes.js` should match your Pages address. |
 | The risk score shows `N/A` | The risk-score service didn't answer. The rest of the panel works and it retries after a few minutes; if you see it's been hours or days and it still shows N/A, please let the folks in the [0x00] Telegram group know so they can fix the API. |
