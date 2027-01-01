@@ -5,8 +5,8 @@ lang: "fa-IR"
 dir: rtl
 title: "راهنمای راه‌اندازی کد وورکر ZiZifn"
 sidebar: "راه‌اندازی ورکر zizifn"
-description: "آموزش گام‌به‌گام فورک کردن پروژه، دریافت اطلاعات کلودفلر، دپلوی خودکار وورکر روی یک یا چند اکانت با گیت‌هاب اکشنز و ساخت کانفیگ پروکسی VLESS"
-date: 2026-12-06
+description: "آموزش گام‌به‌گام فورک کردن پروژه، دریافت اطلاعات کلودفلر، دپلوی خودکار وورکر روی یک یا چند اکانت با گیت‌هاب اکشن و ساخت کانفیگ پروکسی VLESS"
+date: 2027-1-1
 category: "ابزارها و سرور"
 icon: "⚙️"
 editLink: true
@@ -32,7 +32,9 @@ head:
 </p><br/>
 
 پروژه **zizifn** یک کانفیگ پروکسی امن بر پایه پروتکل VLESS-WS-TLS/TCP است که کاملاً با جاوااسکریپت نوشته شده (ماژول Rust/WASM قدیمی بازنشسته و حذف شده و پارس هدر پروتکل حالا با جاوااسکریپت خالص انجام میشه)، پنل اون جدا از وورکر روی گیت‌هاب پیجز سرو میشه و موقع دپلوی، کد وورکر اول باندل و مبهم‌سازی (Obfuscate) میشه و بعد به کمک ابزار Wrangler روی ورکر کلودفلر اجرا میشه. برای اینکه بتونی این پروژه رو روی اکانت خودت پیاده‌سازی کنی، مراحل زیر رو گام‌به‌گام دنبال کن.
----
+
+<br/>  
+
 > نکته: بدون اکانت گیت‌هاب و اکانت کلودفلر استفاده از این پروژه ممکن نیست، امکان کپی پست یه کد داخل ویرایشگر وورکر کلودفلر وجود نداره. 
 
 ## چیزایی که تو نسخه‌ی اخیر اضافه شدن {#changes}
@@ -392,7 +394,7 @@ https://<your-github-username>.github.io/<repository-name>/
 
 ---
 > **جزئیات کار**  
-> بعد از کلیک روی **Run workflow**، گیت‌هاب یه سرور ابری راه میندازه، Node رو نصب میکنه، کد وورکر رو با esbuild به یه فایل واحد باندل میکنه و با javascript-obfuscator مبهم‌سازیش میکنه (با یه seed تصادفی، پس خروجی هر اجرا با اجرای قبلی فرق داره) و فقط همون خروجی نهایی (`dist/worker.js`) رو دپلوی میکنه. چند لحظه بعد، یه Worker جدید با اسم `0x00` تو اکانت کلودفلرت ساخته می‌شه (یا با هر اسمی که تو فرم یا سکرت تعیین گرده باشی).
+> بعد از کلیک روی **Run workflow**، گیت‌هاب یه سرور ابری راه میندازه، Node رو نصب میکنه، کد وورکر رو با esbuild به یه فایل واحد باندل میکنه و با javascript-obfuscator مبهم‌سازیش میکنه (با یه seed تصادفی، پس خروجی هر اجرا با اجرای قبلی فرق داره) و فقط همون خروجی نهایی (`dist/worker.js`) رو دپلوی میکنه. چند لحظه بعد، یه Worker جدید با اسم `moonlight` تو اکانت کلودفلرت ساخته می‌شه (یا با هر اسمی که تو فرم یا سکرت تعیین گرده باشی).
 > 
 > اگه میخوای اسم پیش‌فرض وورکر رو دائمی عوض کنی، می‌تونی از سطر اول فایل [wrangler.toml][6] تو مخزن این کار رو بکنی و یا از طریق سکرت‌ها که پایین‌تر توضیح میدم. 
 > 
@@ -672,10 +674,6 @@ region = "gcp:us-central1"
 <p align="center">
   <img src="/zizifn/pic29.png" alt="Fragment Builder" width="1080px" />
 </p>
-
-<p align="center">
-  <img src="/zizifn/pic29-2.png" alt="Fragment Nodes" width="1016px" />
-</p>
 :::
 
 ### آی‌پی تمیز دلخواه {#define-ips}
@@ -686,7 +684,7 @@ region = "gcp:us-central1"
 <img src="/zizifn/pic30.png" alt="Custom Clean IPs" width="1080px" />
 </p>
 <p align="center">
-<img src="/zizifn/pic30-2.png" alt="Custom IP Nodes" width="1011px" />
+<img src="/zizifn/pic30-2.png" alt="Custom IP Nodes" width="1080px" />
 </p>
 :::
 
@@ -752,7 +750,7 @@ Nekobox, Exclave, Singbox, Husi, Karing, and etc.
 
 <br/>
 <p align="center">
-  <img src="/zizifn/pic22.png" alt="PattNG" width="1920px" />
+  <img src="/zizifn/pic31.png" alt="PattNG" width="1920px" />
 </p><br/>
 ::::
 
@@ -787,7 +785,7 @@ Nekobox, Exclave, Singbox, Husi, Karing, and etc.
 >
 > ▶ GitHub Actions runner (Ubuntu-26.04 VM)    
 > ▶ Cloudflare Wrangler Action v4  
-> ▶ Node.js + esbuild + javascript-obfuscator  
+> ▶ Node.js (v24) + esbuild (v0.28.2) + javascript-obfuscator  
 > 
 > <br/>
 >  
@@ -817,7 +815,7 @@ Nekobox, Exclave, Singbox, Husi, Karing, and etc.
 [3]: https://dash.cloudflare.com/sign-up
 [4]: https://www.uuidgenerator.net
 [5]: https://github.com/NiREvil/vless/blob/main/sub/ProxyIP.md
-[6]: https://github.com/NiREvil/zizifn/blob/c3a3367c543f3f0f88492597e7b8fea8f6b00fa3/wrangler.toml#L1
+[6]: https://github.com/NiREvil/zizifn/blob/7c71773c0663e0b492846f77b154d6e8a8e37613/wrangler.toml#L1
 [7]: https://github.com/NiREvil/vless/blob/main/Cloudflare-IPs.json
 [8]: https://t.me/patt_channel_x/93
 [9]: https://dash.cloudflare.com/?to=/:account/api-tokens/create
